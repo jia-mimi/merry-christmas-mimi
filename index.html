@@ -71,7 +71,7 @@
             rgba(120, 84, 180, 0.14),
             transparent 68%
           ),
-          linear-gradient(180deg, #03020a 0%, #0a0518 42%, #120826 78%, #05030f 100%);
+          linear-gradient(180deg, #02040f 0%, #06101f 40%, #0a1830 72%, #040812 100%);
         padding-bottom: max(
           env(safe-area-inset-bottom, 0px),
           var(--bottom-padding, 0px)
@@ -86,6 +86,7 @@
         z-index: 0;
         pointer-events: none;
         overflow: hidden;
+        opacity: 0.5;
       }
 
       .nebula::before,
@@ -136,7 +137,7 @@
         z-index: 0;
         pointer-events: none;
         overflow: hidden;
-        opacity: 0.72;
+        opacity: 0.88;
         mix-blend-mode: screen;
         transition: opacity 1.8s ease, filter 2.4s ease;
       }
@@ -274,6 +275,194 @@
         outline-offset: 2px;
         opacity: 1;
       }
+
+      /* ---------- polar-night scenery: mountains + ice lake ---------- */
+      .mountains {
+        position: fixed;
+        left: 0;
+        right: 0;
+        top: 49%;
+        height: 25%;
+        z-index: 1;
+        pointer-events: none;
+        transition: filter 1.6s ease;
+      }
+
+      .mountains svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      .ice-lake {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 31%;
+        z-index: 1;
+        pointer-events: none;
+        overflow: hidden;
+        background:
+          linear-gradient(
+            180deg,
+            rgba(16, 34, 58, 0.88) 0%,
+            rgba(8, 18, 36, 0.94) 34%,
+            rgba(3, 7, 18, 0.98) 100%
+          );
+        transition: filter 1.6s ease;
+      }
+
+      .ice-lake::before {
+        /* aurora + sky reflection, stretched vertically */
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(ellipse 46% 62% at 16% 0%, rgba(80, 230, 190, 0.2), transparent 70%),
+          radial-gradient(ellipse 42% 58% at 84% 0%, rgba(90, 210, 220, 0.16), transparent 70%),
+          radial-gradient(ellipse 34% 52% at 58% 0%, rgba(165, 140, 240, 0.13), transparent 72%),
+          repeating-linear-gradient(
+            90deg,
+            rgba(190, 230, 255, 0) 0 7px,
+            rgba(190, 230, 255, 0.045) 9px,
+            rgba(190, 230, 255, 0) 15px
+          );
+        filter: blur(3px);
+        animation: lake-wobble 9s ease-in-out infinite alternate;
+      }
+
+      .ice-lake::after {
+        /* tree-light reflection column under the tree */
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 0;
+        width: 34%;
+        height: 92%;
+        transform: translateX(-50%);
+        background:
+          repeating-linear-gradient(
+            90deg,
+            rgba(255, 214, 150, 0) 0 5px,
+            rgba(255, 214, 150, 0.1) 7px,
+            rgba(240, 190, 255, 0.07) 10px,
+            rgba(255, 214, 150, 0) 16px
+          ),
+          radial-gradient(
+            ellipse 62% 96% at 50% 0%,
+            rgba(255, 205, 145, 0.3),
+            rgba(220, 170, 240, 0.14) 46%,
+            transparent 78%
+          );
+        filter: blur(5px);
+        opacity: 0.85;
+        animation: lake-wobble 7s ease-in-out infinite alternate-reverse;
+      }
+
+      @keyframes lake-wobble {
+        from { transform: translateX(-50.6%) skewX(-0.7deg); }
+        to { transform: translateX(-49.4%) skewX(0.7deg); }
+      }
+
+      .ice-lake .lake-shine {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(170, 225, 245, 0.4) 30%,
+          rgba(255, 226, 180, 0.5) 50%,
+          rgba(170, 225, 245, 0.4) 70%,
+          transparent
+        );
+      }
+
+      .lake-ripple {
+        position: absolute;
+        left: 50%;
+        top: 16%;
+        width: 30px;
+        height: 10px;
+        margin: -5px 0 0 -15px;
+        border: 1.5px solid rgba(200, 235, 255, 0.75);
+        border-radius: 50%;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .lake-ripple.go {
+        animation: lake-ripple 2.6s ease-out both;
+      }
+
+      @keyframes lake-ripple {
+        0% { transform: scale(0.4); opacity: 0.85; }
+        100% { transform: scale(15, 6.5); opacity: 0; }
+      }
+
+      .lake-firework-glow {
+        position: absolute;
+        right: 6%;
+        top: 2%;
+        width: 34%;
+        height: 70%;
+        background: radial-gradient(
+          ellipse 60% 90% at 50% 0%,
+          rgba(255, 226, 180, 0.34),
+          rgba(205, 188, 255, 0.16) 52%,
+          transparent 80%
+        );
+        filter: blur(6px);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .lake-firework-glow.go {
+        animation: lake-glow 2.4s ease-out both;
+      }
+
+      @keyframes lake-glow {
+        0% { opacity: 0; }
+        22% { opacity: 1; }
+        100% { opacity: 0; }
+      }
+
+      body.letter-open .mountains,
+      body.letter-open .ice-lake {
+        filter: brightness(0.55);
+      }
+
+      body.aurora-stir .aurora .curtain.left {
+        animation-duration: 5s;
+      }
+
+      body.aurora-stir .aurora .curtain.right {
+        animation-duration: 6s;
+      }
+
+      /* upper particle star touch target */
+      #upper-star-hit {
+        position: absolute;
+        z-index: 4;
+        left: 50%;
+        top: 13.5%;
+        width: 64px;
+        height: 64px;
+        margin: -32px 0 0 -32px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        cursor: pointer;
+        touch-action: manipulation;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      body.wish #upper-star-hit { pointer-events: auto; }
 
       /* ---------- english script title ---------- */
       .script-title {
@@ -443,6 +632,7 @@
         filter: drop-shadow(0 0 9px rgba(232, 214, 255, 0.85));
       }
 
+      .star-knot { display: none !important; }
       .star-knot.show {
         opacity: 1;
         transform: translate(-50%, -50%) scale(1) rotate(0deg);
@@ -1167,6 +1357,36 @@
       <div class="curtain left"></div>
       <div class="curtain right"></div>
     </div>
+    <div class="mountains" aria-hidden="true">
+      <svg viewBox="0 0 100 30" preserveAspectRatio="none">
+        <path
+          d="M0,30 L0,18 Q6,12 11,14 Q17,9 23,12 Q30,7 37,12 Q44,10 50,13 Q57,8 64,12 Q71,9 78,13 Q85,10 91,13 Q96,11 100,13 L100,30 Z"
+          fill="#0d1d36"
+          opacity="0.92"
+        />
+        <path
+          d="M0,18 Q6,12 11,14 Q17,9 23,12 Q30,7 37,12 Q44,10 50,13 Q57,8 64,12 Q71,9 78,13 Q85,10 91,13 Q96,11 100,13"
+          fill="none"
+          stroke="rgba(175,220,250,0.22)"
+          stroke-width="0.3"
+        />
+        <path
+          d="M0,30 L0,24 Q9,18 16,21 Q25,16 34,20 Q43,17 52,21 Q61,16 70,20 Q79,17 88,20 Q95,18 100,19 L100,30 Z"
+          fill="#050c1a"
+        />
+        <path
+          d="M0,24 Q9,18 16,21 Q25,16 34,20 Q43,17 52,21 Q61,16 70,20 Q79,17 88,20 Q95,18 100,19"
+          fill="none"
+          stroke="rgba(150,205,240,0.16)"
+          stroke-width="0.28"
+        />
+      </svg>
+    </div>
+    <div class="ice-lake" aria-hidden="true">
+      <div class="lake-shine"></div>
+      <div class="lake-ripple" id="lake-ripple"></div>
+      <div class="lake-firework-glow" id="lake-firework-glow"></div>
+    </div>
     <div class="vignette" aria-hidden="true">
       <span class="bright-star" style="left: 11%; top: 21%"></span>
       <span class="bright-star" style="left: 87%; top: 15%; animation-delay: -2.4s"></span>
@@ -1230,6 +1450,12 @@
       id="star-hit"
       type="button"
       aria-label="点一下树顶的星星，让光顺着树枝落下来"
+    ></button>
+
+    <button
+      id="upper-star-hit"
+      type="button"
+      aria-label="点一下上方那颗星星"
     ></button>
 
     <button
@@ -1409,6 +1635,10 @@
         var waveStart = -1;
         var starOrbit = null;
         var groundDust = null;
+        var treeStar = null;
+        var upperStar = null;
+        var upperStarTarget = 0;
+        var upperStarScale = 0.001;
         var pointerMode = null;
         var renderer = null;
         var scene = null;
@@ -1674,111 +1904,164 @@
           return new THREE.Points(geo, mat);
         }
 
-        function buildStar() {
-          var shape = new THREE.Shape();
-          var spikes = 5;
-          var outer = 0.35;
-          var inner = 0.15;
-          for (var i = 0; i < spikes * 2; i++) {
-            var r = i % 2 === 0 ? outer : inner;
-            var a = (i / (spikes * 2)) * Math.PI * 2 - Math.PI / 2;
-            var x = Math.cos(a) * r;
-            var y = Math.sin(a) * r;
-            if (i === 0) shape.moveTo(x, y);
-            else shape.lineTo(x, y);
+        /* a five-pointed star drawn with tiny light particles:
+           dense along the edges, sparse inside, sky shows through */
+        function buildParticleStar(radius, edgeCount, innerCount, brightness) {
+          var verts = [];
+          for (var i = 0; i < 10; i++) {
+            var r = i % 2 === 0 ? radius : radius * 0.42;
+            var a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+            verts.push([Math.cos(a) * r, Math.sin(a) * r]);
           }
-          shape.closePath();
-          var geo = new THREE.ExtrudeGeometry(shape, {
-            depth: 0.1,
-            bevelEnabled: true,
-            bevelThickness: 0.035,
-            bevelSize: 0.03,
-            bevelSegments: 2
-          });
-          geo.center();
-          /* cut-crystal facets: pale gold, cream and lavender by sector */
-          var pos = geo.attributes.position;
-          var cols = new Float32Array(pos.count * 3);
-          var gold = [0.94, 0.77, 0.44];
-          var cream = [0.99, 0.91, 0.74];
-          var lav = [0.68, 0.6, 0.96];
-          for (var vi = 0; vi < pos.count; vi++) {
-            var vx = pos.getX(vi);
-            var vy = pos.getY(vi);
-            var vz = pos.getZ(vi);
-            var sector = Math.sin(Math.atan2(vy, vx) * 5 + 0.6);
-            var base = sector > 0.25 ? gold : sector < -0.45 ? lav : cream;
-            var shade = 0.7 + Math.max(0, vz) * 1.25;
-            cols[vi * 3] = Math.min(1, base[0] * shade);
-            cols[vi * 3 + 1] = Math.min(1, base[1] * shade);
-            cols[vi * 3 + 2] = Math.min(1, base[2] * shade);
+          var pts = [];
+          var palette = [
+            [1, 1, 1],
+            [0.86, 0.82, 1],
+            [1, 0.88, 0.66],
+            [0.94, 0.9, 1]
+          ];
+          function pushPt(x, y, edge) {
+            var c = palette[Math.floor(rand() * palette.length)];
+            var b = brightness * (edge ? 0.75 + rand() * 0.45 : 0.4 + rand() * 0.4);
+            var ang = Math.atan2(y, x) + Math.PI / 2;
+            if (ang < 0) ang += Math.PI * 2;
+            pts.push({
+              x: x,
+              y: y,
+              z: (rand() - 0.5) * radius * 0.16,
+              r: c[0] * b,
+              g: c[1] * b,
+              b: c[2] * b,
+              sector: Math.floor(ang / ((Math.PI * 2) / 5)) % 5,
+              phase: rand() * Math.PI * 2
+            });
           }
-          geo.setAttribute("color", new THREE.BufferAttribute(cols, 3));
-          var group = new THREE.Group();
-          var mesh = new THREE.Mesh(
+          for (var e = 0; e < edgeCount; e++) {
+            var seg = Math.floor(rand() * 10);
+            var t = rand();
+            var p0 = verts[seg];
+            var p1 = verts[(seg + 1) % 10];
+            var jx = (rand() - 0.5) * radius * 0.045;
+            var jy = (rand() - 0.5) * radius * 0.045;
+            pushPt(p0[0] + (p1[0] - p0[0]) * t + jx, p0[1] + (p1[1] - p0[1]) * t + jy, true);
+          }
+          var placed = 0;
+          var guard = 0;
+          while (placed < innerCount && guard < innerCount * 30) {
+            guard++;
+            var tri = Math.floor(rand() * 10);
+            var u = rand();
+            var v = rand();
+            if (u + v > 1) {
+              u = 1 - u;
+              v = 1 - v;
+            }
+            var a0 = verts[tri];
+            var a1 = verts[(tri + 1) % 10];
+            var ix = a0[0] * u + a1[0] * v;
+            var iy = a0[1] * u + a1[1] * v;
+            var distC = Math.sqrt(ix * ix + iy * iy) / radius;
+            if (rand() < distC * 0.85) {
+              pushPt(ix, iy, false);
+              placed++;
+            }
+          }
+          var count = pts.length;
+          var pos = new Float32Array(count * 3);
+          var col = new Float32Array(count * 3);
+          for (var k = 0; k < count; k++) {
+            pos[k * 3] = pts[k].x;
+            pos[k * 3 + 1] = pts[k].y;
+            pos[k * 3 + 2] = pts[k].z;
+            col[k * 3] = pts[k].r;
+            col[k * 3 + 1] = pts[k].g;
+            col[k * 3 + 2] = pts[k].b;
+          }
+          var geo = new THREE.BufferGeometry();
+          geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+          geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+          var points = new THREE.Points(
             geo,
-            new THREE.MeshBasicMaterial({ vertexColors: true })
-          );
-          group.add(mesh);
-          var edges = new THREE.LineSegments(
-            new THREE.EdgesGeometry(geo, 16),
-            new THREE.LineBasicMaterial({
-              color: 0xf3d38a,
+            new THREE.PointsMaterial({
+              size: radius * 0.17,
+              vertexColors: true,
+              map: glowTexture(
+                "rgba(255,250,240,1)",
+                "rgba(230,215,255,0.3)"
+              ),
               transparent: true,
-              opacity: 0.9
+              opacity: 0.95,
+              depthWrite: false,
+              blending: THREE.AdditiveBlending
             })
           );
-          group.add(edges);
-          var gem = new THREE.Mesh(
-            new THREE.OctahedronGeometry(0.085),
-            new THREE.MeshBasicMaterial({ color: 0xfff3d0 })
-          );
-          gem.position.z = 0.1;
-          group.add(gem);
+          points.frustumCulled = false;
+          points.renderOrder = 6;
+          points.material.depthTest = false;
+          var group = new THREE.Group();
+          group.add(points);
           var halo = new THREE.Sprite(
             new THREE.SpriteMaterial({
               map: glowTexture(
-                "rgba(255,240,205,0.55)",
-                "rgba(210,185,255,0.16)"
+                "rgba(255,242,214,0.5)",
+                "rgba(210,190,255,0.14)"
               ),
               transparent: true,
-              opacity: 0.5,
+              opacity: 0.3 * brightness,
               depthWrite: false,
               blending: THREE.AdditiveBlending
             })
           );
-          halo.scale.setScalar(1.45);
-          halo.position.z = -0.08;
+          halo.scale.setScalar(radius * 1.65);
+          halo.position.z = -0.06;
           group.add(halo);
-          /* a few stardust grains slowly circling the ornament */
-          var orbitCount = 26;
-          var oPos = new Float32Array(orbitCount * 3);
-          for (var oi = 0; oi < orbitCount; oi++) {
-            var oa = (oi / orbitCount) * Math.PI * 2 + rand() * 0.4;
-            var orad = 0.52 + rand() * 0.2;
-            oPos[oi * 3] = Math.cos(oa) * orad;
-            oPos[oi * 3 + 1] = Math.sin(oa) * orad * 0.82;
-            oPos[oi * 3 + 2] = (rand() - 0.5) * 0.16;
+          return {
+            group: group,
+            points: points,
+            pts: pts,
+            radius: radius,
+            scatterStart: -1
+          };
+        }
+
+        function updateParticleStar(star, t, reducedMotion) {
+          if (!star) return;
+          var posAttr = star.points.geometry.attributes.position;
+          var colAttr = star.points.geometry.attributes.color;
+          var pos = posAttr.array;
+          var col = colAttr.array;
+          var scatter = 0;
+          var litSector = -1;
+          if (star.scatterStart >= 0) {
+            var age = (performance.now() - star.scatterStart) / 1000;
+            if (age > 1.9) {
+              star.scatterStart = -1;
+            } else {
+              scatter = Math.sin(Math.min(1, age / 1.5) * Math.PI) * star.radius * 0.34;
+              litSector = Math.floor(age / 0.24) % 5;
+              if (age > 1.25) litSector = -1;
+            }
           }
-          var oGeo = new THREE.BufferGeometry();
-          oGeo.setAttribute("position", new THREE.BufferAttribute(oPos, 3));
-          starOrbit = new THREE.Points(
-            oGeo,
-            new THREE.PointsMaterial({
-              size: 0.04,
-              map: glowTexture(
-                "rgba(255,238,200,0.95)",
-                "rgba(255,205,140,0.3)"
-              ),
-              transparent: true,
-              opacity: 0.85,
-              depthWrite: false,
-              blending: THREE.AdditiveBlending
-            })
-          );
-          group.add(starOrbit);
-          group.position.set(0, 2.82, 0);
-          return group;
+          for (var i = 0; i < star.pts.length; i++) {
+            var pt = star.pts[i];
+            var floatY = reducedMotion ? 0 : Math.sin(t * 1.1 + pt.phase) * star.radius * 0.018;
+            var floatX = reducedMotion ? 0 : Math.cos(t * 0.9 + pt.phase) * star.radius * 0.012;
+            var d = Math.sqrt(pt.x * pt.x + pt.y * pt.y) || 0.001;
+            pos[i * 3] = pt.x + floatX + (pt.x / d) * scatter * (0.4 + d / star.radius);
+            pos[i * 3 + 1] = pt.y + floatY + (pt.y / d) * scatter * (0.4 + d / star.radius);
+            var boost = pt.sector === litSector ? 1.9 : 1;
+            col[i * 3] = Math.min(1.25, pt.r * boost);
+            col[i * 3 + 1] = Math.min(1.25, pt.g * boost);
+            col[i * 3 + 2] = Math.min(1.25, pt.b * boost);
+          }
+          posAttr.needsUpdate = true;
+          colAttr.needsUpdate = true;
+        }
+
+        function buildStar() {
+          treeStar = buildParticleStar(0.38, 920, 240, 1.3);
+          treeStar.group.position.set(0, 2.82, 0);
+          return treeStar.group;
         }
 
         function initScene() {
@@ -1803,6 +2086,21 @@
           starMesh.scale.setScalar(0.001);
           treeGroup.add(starMesh);
 
+          upperStar = buildParticleStar(0.4, 900, 190, 1.35);
+          upperStar.group.position.set(0, 4.08, -0.4);
+          upperStar.group.scale.setScalar(0.001);
+          treeGroup.add(upperStar.group);
+          window.__setUpperStar = function (show) {
+            upperStarTarget = show ? 1 : 0;
+          };
+          window.__upperStarState = function () {
+            return upperStarTarget + "," + upperStarScale.toFixed(3);
+          };
+          window.__scatterStar = function (which) {
+            var st = which === "upper" ? upperStar : treeStar;
+            if (st) st.scatterStart = performance.now();
+          };
+
           starGlow = new THREE.Sprite(
             new THREE.SpriteMaterial({
               map: glowTexture(
@@ -1826,7 +2124,7 @@
               transparent: true,
               depthWrite: false,
               blending: THREE.AdditiveBlending,
-              opacity: 0.25
+              opacity: 0.12
             });
           var groundGlow = new THREE.Mesh(
             new THREE.PlaneGeometry(10.5, 10.5),
@@ -1947,7 +2245,7 @@
                 "rgba(255,205,140,0.3)"
               ),
               transparent: true,
-              opacity: 0.9,
+              opacity: 0.34,
               depthWrite: false,
               blending: THREE.AdditiveBlending
             })
@@ -2037,7 +2335,25 @@
               rotVel = 0;
             }
           });
+          var stirTimer = 0;
+          function stirAurora(e) {
+            var rect = holder.getBoundingClientRect();
+            if (!rect.height) return;
+            var ry = (e.clientY - rect.top) / rect.height;
+            if (ry > 0.44) return;
+            document.body.classList.add("aurora-stir");
+            window.clearTimeout(stirTimer);
+            stirTimer = window.setTimeout(function () {
+              document.body.classList.remove("aurora-stir");
+            }, 1400);
+            /* snow near the gesture deflects too */
+            var nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            var ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
+            brushPoints.push({ x: nx, y: ny, t0: performance.now() });
+            if (brushPoints.length > 14) brushPoints.shift();
+          }
           window.addEventListener("pointermove", function (e) {
+            if (pointerMode) stirAurora(e);
             if (pointerMode === "brush") {
               var bdx = e.clientX - lastBrushX;
               var bdy = e.clientY - lastBrushY;
@@ -2130,6 +2446,15 @@
             );
             starGlow.material.opacity = starIn * 0.34;
             if (starOrbit && !reduced) starOrbit.rotation.z = t * 0.22;
+            updateParticleStar(treeStar, t, reduced);
+            updateParticleStar(upperStar, t + 2.3, reduced);
+            if (upperStar) {
+              upperStarScale +=
+                (Math.max(0.001, upperStarTarget) - upperStarScale) *
+                Math.min(1, dt * 4.5);
+              upperStar.group.scale.setScalar(upperStarScale);
+              upperStar.group.rotation.y = -rotY;
+            }
             if (groundDust && !reduced) groundDust.rotation.y = t * 0.035;
             if (uniforms.uWaveT) {
               if (waveStart >= 0) {
@@ -2661,6 +2986,7 @@
         }
 
         function resetMeteors() {
+          if (window.__setUpperStar) window.__setUpperStar(false);
           meteorT = 0;
           meteorState = "waiting";
           starKnot.classList.remove("show");
@@ -2680,6 +3006,13 @@
           var meetW = stageEl.clientWidth || window.innerWidth;
           var meetH = stageEl.clientHeight || window.innerHeight;
           burstAt(meetW / 2, meetH * 0.135);
+          if (window.__setUpperStar) window.__setUpperStar(true);
+          var ripple = document.getElementById("lake-ripple");
+          if (ripple && !reduced) {
+            ripple.classList.remove("go");
+            void ripple.offsetWidth;
+            ripple.classList.add("go");
+          }
           document.body.classList.add("aurora-flash");
           window.setTimeout(function () {
             document.body.classList.remove("aurora-flash");
@@ -2844,6 +3177,7 @@
           .addEventListener("click", function () {
             if (progress < 0.85) return;
             waveStart = performance.now();
+            if (window.__scatterStar) window.__scatterStar("tree");
             flare = Math.max(flare, 0.55);
             if (audioCtx && soundOn) {
               var t0 = audioCtx.currentTime + 0.02;
@@ -2851,6 +3185,17 @@
               toneNote(1567.98, t0 + 0.22, 0.06, 2.0);
               toneNote(1318.5, t0 + 0.46, 0.055, 2.2);
               toneNote(1046.5, t0 + 0.74, 0.05, 2.5);
+            }
+          });
+
+        document
+          .getElementById("upper-star-hit")
+          .addEventListener("click", function () {
+            if (window.__scatterStar) window.__scatterStar("upper");
+            if (audioCtx && soundOn) {
+              var t0 = audioCtx.currentTime + 0.02;
+              toneNote(2349.3, t0, 0.055, 1.8);
+              toneNote(1864.7, t0 + 0.2, 0.045, 2.0);
             }
           });
 
@@ -2914,6 +3259,12 @@
           );
           window.setTimeout(function () {
             launchFirework(0.86, 0.27, 0.7);
+            var lakeGlow = document.getElementById("lake-firework-glow");
+            if (lakeGlow && !reduced) {
+              lakeGlow.classList.remove("go");
+              void lakeGlow.offsetWidth;
+              lakeGlow.classList.add("go");
+            }
           }, reduced ? 0 : 260);
           if (audioCtx && soundOn) {
             var t0 = audioCtx.currentTime + 0.02;
