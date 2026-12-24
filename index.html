@@ -128,6 +128,152 @@
         to { transform: translate3d(-1.8%, -1.2%, 0) scale(1); opacity: 1; }
       }
 
+      /* ---------- aurora curtains + deep-space layers ---------- */
+      .aurora {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        overflow: hidden;
+        opacity: 0.95;
+        mix-blend-mode: screen;
+        transition: opacity 1.8s ease, filter 2.4s ease;
+      }
+
+      .aurora .curtain {
+        position: absolute;
+        top: -10%;
+        height: 62%;
+        width: 88%;
+        filter: blur(11px);
+        will-change: transform, opacity;
+        background:
+          repeating-linear-gradient(
+            96deg,
+            rgba(200, 255, 230, 0) 0 12px,
+            rgba(200, 255, 230, 0.13) 18px,
+            rgba(150, 225, 255, 0) 32px
+          ),
+          radial-gradient(
+            ellipse 74% 88% at 50% 30%,
+            rgba(125, 255, 208, 0.52),
+            rgba(110, 210, 240, 0.32) 42%,
+            rgba(175, 145, 250, 0.2) 68%,
+            transparent 92%
+          );
+        -webkit-mask-image: linear-gradient(
+          180deg, transparent, #000 14%, #000 62%, transparent 97%
+        );
+        mask-image: linear-gradient(
+          180deg, transparent, #000 14%, #000 62%, transparent 97%
+        );
+      }
+
+      .aurora .curtain.left {
+        left: -34%;
+        opacity: 0.8;
+        animation: aurora-a 19s ease-in-out infinite alternate;
+      }
+
+      .aurora .curtain.right {
+        right: -38%;
+        top: -16%;
+        opacity: 0.62;
+        animation: aurora-b 24s ease-in-out infinite alternate;
+      }
+
+      @keyframes aurora-a {
+        from { transform: rotate(-15deg) translate3d(0, 0, 0) skewX(-4deg); opacity: 0.62; }
+        to { transform: rotate(-11deg) translate3d(3.5%, 2.5%, 0) skewX(3deg); opacity: 0.88; }
+      }
+
+      @keyframes aurora-b {
+        from { transform: rotate(12deg) translate3d(0, 0, 0) skewX(4deg); opacity: 0.5; }
+        to { transform: rotate(8deg) translate3d(-3%, 3%, 0) skewX(-3deg); opacity: 0.72; }
+      }
+
+      body.aurora-flash .aurora {
+        filter: brightness(1.4) hue-rotate(-20deg) saturate(1.25);
+      }
+
+      body.letter-open .aurora { opacity: 0.36; }
+
+      .nebula-texture {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        opacity: 0.15;
+        mix-blend-mode: screen;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.011 0.019' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.62 0 0 0 0 0.5 0 0 0 0 0.95 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='480' height='480' filter='url(%23n)'/%3E%3C/svg%3E");
+        background-size: 480px 480px;
+        -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 38%, #000 30%, transparent 92%);
+        mask-image: radial-gradient(ellipse 90% 70% at 50% 38%, #000 30%, transparent 92%);
+      }
+
+      .vignette {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse 64% 48% at 50% 42%,
+          transparent 50%,
+          rgba(4, 2, 13, 0.52) 100%
+        );
+      }
+
+      .bright-star {
+        position: absolute;
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: #f4f0ff;
+        box-shadow:
+          0 0 8px 2px rgba(220, 210, 255, 0.75),
+          0 0 22px 6px rgba(180, 160, 240, 0.28);
+        animation: bright-twinkle 7s ease-in-out infinite alternate;
+      }
+
+      @keyframes bright-twinkle {
+        from { opacity: 0.35; }
+        to { opacity: 0.95; }
+      }
+
+      /* ---------- particle canvas + crystal star touch target ---------- */
+      #fx {
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+        pointer-events: none;
+      }
+
+      #star-hit {
+        position: absolute;
+        z-index: 4;
+        left: 50%;
+        top: 19.5%;
+        width: 78px;
+        height: 78px;
+        margin: -39px 0 0 -39px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        cursor: pointer;
+        touch-action: manipulation;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      body.lit #star-hit { pointer-events: auto; }
+
+      #star-hit:focus-visible {
+        outline: 2px solid rgba(255, 226, 170, 0.85);
+        outline-offset: 2px;
+        opacity: 1;
+      }
+
       /* ---------- english script title ---------- */
       .script-title {
         margin: 0;
@@ -268,8 +414,8 @@
       .meteor-head {
         position: absolute;
         top: 50%;
-        width: 7px;
-        height: 7px;
+        width: 5px;
+        height: 5px;
         border-radius: 50%;
         background: #f6f1ff;
         box-shadow:
@@ -311,8 +457,8 @@
         position: absolute;
         left: 50%;
         top: 13.5%;
-        width: 150px;
-        height: 150px;
+        width: 112px;
+        height: 112px;
         border-radius: 50%;
         opacity: 0;
         background: radial-gradient(
@@ -332,7 +478,7 @@
 
       @keyframes meteor-meet-glow {
         0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
-        34% { opacity: 0.9; transform: translate(-50%, -50%) scale(1); }
+        34% { opacity: 0.55; transform: translate(-50%, -50%) scale(1); }
         100% { opacity: 0; transform: translate(-50%, -50%) scale(1.65); }
       }
 
@@ -744,6 +890,27 @@
         transform: scale(0.965);
       }
 
+      .envelope-btn.opening {
+        animation: envelope-open 0.75s ease both;
+        pointer-events: none;
+      }
+
+      .envelope-btn.opening svg {
+        transform-origin: 50% 12%;
+        animation: envelope-flap 0.75s ease both;
+      }
+
+      @keyframes envelope-open {
+        0% { transform: scale(1); }
+        40% { transform: scale(1.07); box-shadow: 0 0 52px rgba(255, 214, 140, 0.8); }
+        100% { transform: scale(1.02); opacity: 0.92; }
+      }
+
+      @keyframes envelope-flap {
+        0% { transform: rotateX(0deg); }
+        100% { transform: rotateX(58deg) translateY(-2px); }
+      }
+
       .start-btn:focus-visible,
       .envelope-btn:focus-visible,
       .replay-btn:focus-visible,
@@ -791,7 +958,7 @@
             rgba(214, 192, 255, 0.16),
             transparent 62%
           ),
-          linear-gradient(165deg, rgba(74, 54, 112, 0.52), rgba(44, 30, 76, 0.58));
+          linear-gradient(165deg, rgba(66, 48, 104, 0.64), rgba(38, 26, 68, 0.7));
         -webkit-backdrop-filter: blur(16px) saturate(1.3);
         backdrop-filter: blur(16px) saturate(1.3);
         border: 1px solid rgba(226, 201, 152, 0.42);
@@ -827,6 +994,10 @@
 
       .letter-text p {
         margin: 0 0 20px;
+        font-family:
+          "Noto Serif SC", "Songti SC", "STSong", "Source Han Serif SC",
+          "SimSun", serif;
+        font-weight: 400;
         font-size: 17.5px;
         line-height: 2.12;
         letter-spacing: 0.045em;
@@ -930,9 +1101,13 @@
         }
 
         .nebula::before,
-        .nebula::after {
+        .nebula::after,
+        .aurora .curtain,
+        .bright-star {
           animation: none;
         }
+
+        .aurora { opacity: 0.55; }
 
         @keyframes meteor-fade {
           0%,
@@ -981,6 +1156,16 @@
   </head>
   <body>
     <div class="nebula" aria-hidden="true"></div>
+    <div class="nebula-texture" aria-hidden="true"></div>
+    <div class="aurora" aria-hidden="true">
+      <div class="curtain left"></div>
+      <div class="curtain right"></div>
+    </div>
+    <div class="vignette" aria-hidden="true">
+      <span class="bright-star" style="left: 11%; top: 21%"></span>
+      <span class="bright-star" style="left: 87%; top: 15%; animation-delay: -2.4s"></span>
+      <span class="bright-star" style="left: 79%; top: 41%; animation-delay: -4.6s"></span>
+    </div>
 
     <button
       class="sound-btn"
@@ -1033,6 +1218,13 @@
         </svg>
       </div>
     </div>
+
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <button
+      id="star-hit"
+      type="button"
+      aria-label="点一下树顶的星星，让光顺着树枝落下来"
+    ></button>
 
     <button
       class="hidden-star"
@@ -1208,6 +1400,8 @@
         var lastPointerX = 0;
         var lastPointerY = 0;
         var brushPoints = [];
+        var waveStart = -1;
+        var starOrbit = null;
         var pointerMode = null;
         var renderer = null;
         var scene = null;
@@ -1397,6 +1591,7 @@
             uPixelRatio: { value: 1 },
             uFlare: { value: 0 },
             uAspect: { value: 1 },
+            uWaveT: { value: -1 },
             uBrush: { value: brushUniform }
           };
 
@@ -1415,6 +1610,7 @@
               "uniform float uPixelRatio;",
               "uniform float uFlare;",
               "uniform float uAspect;",
+              "uniform float uWaveT;",
               "uniform vec3 uBrush[14];",
               "varying vec3 vColor;",
               "varying float vAlpha;",
@@ -1441,6 +1637,13 @@
               "  vBrush = min(brushGlow, 0.85) * p;",
               "  vColor = aColor * (0.5 + 0.56 * p) * (1.0 + uFlare * 0.42);",
               "  vColor += vec3(1.0, 0.8, 0.42) * vBrush * 0.55;",
+              "  float wave = 0.0;",
+              "  if (uWaveT >= 0.0) {",
+              "    float wd = (2.82 - position.y) - uWaveT * 2.6;",
+              "    wave = exp(-wd * wd / 0.1) * exp(-uWaveT * 0.55);",
+              "  }",
+              "  vColor += vec3(1.0, 0.82, 0.45) * wave * 0.95 * p;",
+              "  vBrush = min(1.15, vBrush + wave * 0.7);",
               "  vAlpha = mix(0.5, 1.0, p) * tw;",
               "  float size = aSize * (0.75 + 0.45 * p) * (1.0 + uFlare * 0.55) * (1.0 + vBrush * 0.5);",
               "  gl_PointSize = clamp(size * uPixelRatio * (13.5 / -mv.z), 1.0, 46.0 * uPixelRatio);",
@@ -1467,8 +1670,8 @@
         function buildStar() {
           var shape = new THREE.Shape();
           var spikes = 5;
-          var outer = 0.34;
-          var inner = 0.145;
+          var outer = 0.35;
+          var inner = 0.15;
           for (var i = 0; i < spikes * 2; i++) {
             var r = i % 2 === 0 ? outer : inner;
             var a = (i / (spikes * 2)) * Math.PI * 2 - Math.PI / 2;
@@ -1479,17 +1682,96 @@
           }
           shape.closePath();
           var geo = new THREE.ExtrudeGeometry(shape, {
-            depth: 0.07,
+            depth: 0.1,
             bevelEnabled: true,
-            bevelThickness: 0.025,
-            bevelSize: 0.025,
+            bevelThickness: 0.035,
+            bevelSize: 0.03,
             bevelSegments: 2
           });
           geo.center();
-          var mat = new THREE.MeshBasicMaterial({ color: 0xffe3a1 });
-          var mesh = new THREE.Mesh(geo, mat);
-          mesh.position.set(0, 2.82, 0);
-          return mesh;
+          /* cut-crystal facets: pale gold, cream and lavender by sector */
+          var pos = geo.attributes.position;
+          var cols = new Float32Array(pos.count * 3);
+          var gold = [0.94, 0.77, 0.44];
+          var cream = [0.99, 0.91, 0.74];
+          var lav = [0.68, 0.6, 0.96];
+          for (var vi = 0; vi < pos.count; vi++) {
+            var vx = pos.getX(vi);
+            var vy = pos.getY(vi);
+            var vz = pos.getZ(vi);
+            var sector = Math.sin(Math.atan2(vy, vx) * 5 + 0.6);
+            var base = sector > 0.25 ? gold : sector < -0.45 ? lav : cream;
+            var shade = 0.7 + Math.max(0, vz) * 1.25;
+            cols[vi * 3] = Math.min(1, base[0] * shade);
+            cols[vi * 3 + 1] = Math.min(1, base[1] * shade);
+            cols[vi * 3 + 2] = Math.min(1, base[2] * shade);
+          }
+          geo.setAttribute("color", new THREE.BufferAttribute(cols, 3));
+          var group = new THREE.Group();
+          var mesh = new THREE.Mesh(
+            geo,
+            new THREE.MeshBasicMaterial({ vertexColors: true })
+          );
+          group.add(mesh);
+          var edges = new THREE.LineSegments(
+            new THREE.EdgesGeometry(geo, 16),
+            new THREE.LineBasicMaterial({
+              color: 0xf3d38a,
+              transparent: true,
+              opacity: 0.9
+            })
+          );
+          group.add(edges);
+          var gem = new THREE.Mesh(
+            new THREE.OctahedronGeometry(0.085),
+            new THREE.MeshBasicMaterial({ color: 0xfff3d0 })
+          );
+          gem.position.z = 0.1;
+          group.add(gem);
+          var halo = new THREE.Sprite(
+            new THREE.SpriteMaterial({
+              map: glowTexture(
+                "rgba(255,240,205,0.55)",
+                "rgba(210,185,255,0.16)"
+              ),
+              transparent: true,
+              opacity: 0.5,
+              depthWrite: false,
+              blending: THREE.AdditiveBlending
+            })
+          );
+          halo.scale.setScalar(1.45);
+          halo.position.z = -0.08;
+          group.add(halo);
+          /* a few stardust grains slowly circling the ornament */
+          var orbitCount = 26;
+          var oPos = new Float32Array(orbitCount * 3);
+          for (var oi = 0; oi < orbitCount; oi++) {
+            var oa = (oi / orbitCount) * Math.PI * 2 + rand() * 0.4;
+            var orad = 0.52 + rand() * 0.2;
+            oPos[oi * 3] = Math.cos(oa) * orad;
+            oPos[oi * 3 + 1] = Math.sin(oa) * orad * 0.82;
+            oPos[oi * 3 + 2] = (rand() - 0.5) * 0.16;
+          }
+          var oGeo = new THREE.BufferGeometry();
+          oGeo.setAttribute("position", new THREE.BufferAttribute(oPos, 3));
+          starOrbit = new THREE.Points(
+            oGeo,
+            new THREE.PointsMaterial({
+              size: 0.04,
+              map: glowTexture(
+                "rgba(255,238,200,0.95)",
+                "rgba(255,205,140,0.3)"
+              ),
+              transparent: true,
+              opacity: 0.85,
+              depthWrite: false,
+              blending: THREE.AdditiveBlending
+            })
+          );
+          group.add(starOrbit);
+          group.position.set(0, 2.82, 0);
+          return group;
         }
 
         function initScene() {
@@ -1582,9 +1864,12 @@
             snPos[j * 3] = (rand() - 0.5) * 13;
             snPos[j * 3 + 1] = rand() * 10 - 3.4;
             snPos[j * 3 + 2] = (rand() - 0.5) * 7 - 0.5;
+            var depthF = (snPos[j * 3 + 2] + 4) / 7;
             snowData.push({
-              speed: 0.14 + rand() * 0.3,
-              sway: rand() * Math.PI * 2
+              speed: 0.1 + depthF * 0.36 + rand() * 0.08,
+              sway: rand() * Math.PI * 2,
+              vx: 0,
+              vy: 0
             });
           }
           var snGeo = new THREE.BufferGeometry();
@@ -1743,17 +2028,53 @@
             starMesh.scale.setScalar(Math.max(0.001, starIn * pulse));
             starMesh.rotation.y = -rotY;
             starGlow.scale.setScalar(
-              Math.max(0.001, starIn * (2.5 + flare * 1.6) * pulse)
+              Math.max(0.001, starIn * (1.5 + flare * 1.0) * pulse)
             );
-            starGlow.material.opacity = starIn * 0.9;
+            starGlow.material.opacity = starIn * 0.34;
+            if (starOrbit && !reduced) starOrbit.rotation.z = t * 0.22;
+            if (uniforms.uWaveT) {
+              if (waveStart >= 0) {
+                var waveAge = (performance.now() - waveStart) / 1000;
+                uniforms.uWaveT.value = waveAge;
+                if (waveAge > 3.4) {
+                  waveStart = -1;
+                  uniforms.uWaveT.value = -1;
+                }
+              }
+            }
 
             if (snow && !reduced) {
               var arr = snow.geometry.attributes.position.array;
+              var latestBrush =
+                brushPoints.length &&
+                performance.now() - brushPoints[brushPoints.length - 1].t0 < 320
+                  ? brushPoints[brushPoints.length - 1]
+                  : null;
+              var halfH = 5.0;
+              var halfW = halfH * (camera ? camera.aspect : 0.55);
               for (var i2 = 0; i2 < snowData.length; i2++) {
-                arr[i2 * 3 + 1] -= snowData[i2].speed * dt;
+                var sd = snowData[i2];
+                if (latestBrush) {
+                  var sx = arr[i2 * 3] / halfW;
+                  var sy = (arr[i2 * 3 + 1] - 0.2) / halfH;
+                  var ddx = sx - latestBrush.x;
+                  var ddy = sy - latestBrush.y;
+                  var dd = Math.sqrt(ddx * ddx + ddy * ddy);
+                  if (dd < 0.24 && dd > 0.001) {
+                    var push = (0.24 - dd) * 3.2;
+                    sd.vx += (ddx / dd) * push * dt;
+                    sd.vy += (ddy / dd) * push * dt * 0.7;
+                  }
+                }
+                arr[i2 * 3 + 1] -= sd.speed * dt;
                 arr[i2 * 3] +=
-                  Math.sin(t * 0.7 + snowData[i2].sway) * dt * 0.12;
+                  Math.sin(t * 0.7 + sd.sway) * dt * 0.12 + sd.vx * dt;
+                arr[i2 * 3 + 1] += sd.vy * dt;
+                sd.vx *= Math.pow(0.12, dt);
+                sd.vy *= Math.pow(0.12, dt);
                 if (arr[i2 * 3 + 1] < -3.5) arr[i2 * 3 + 1] = 6.6;
+                if (arr[i2 * 3] > 7) arr[i2 * 3] = -7;
+                if (arr[i2 * 3] < -7) arr[i2 * 3] = 7;
               }
               snow.geometry.attributes.position.needsUpdate = true;
             }
@@ -1906,8 +2227,279 @@
           }
         });
 
-        /* ---------------- meteors she brings together ---------------- */
+        /* ---------------- particle canvas: bursts, fireworks, stardust ---------------- */
         var stageEl = document.querySelector(".stage");
+        var fxCanvas = document.getElementById("fx");
+        var fxCtx = fxCanvas ? fxCanvas.getContext("2d") : null;
+        var fxParticles = [];
+        var fxRings = [];
+        var fxRunning = false;
+        var fxLast = 0;
+        var FX_COLORS = [
+          "232,222,255",
+          "255,240,214",
+          "205,188,255",
+          "255,214,150"
+        ];
+
+        function resizeFx() {
+          if (!fxCanvas || !stageEl) return;
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          var w = stageEl.clientWidth || window.innerWidth;
+          var h = stageEl.clientHeight || window.innerHeight;
+          fxCanvas.width = Math.round(w * dpr);
+          fxCanvas.height = Math.round(h * dpr);
+          fxCanvas.style.width = w + "px";
+          fxCanvas.style.height = h + "px";
+          if (fxCtx) fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener("resize", resizeFx);
+        resizeFx();
+
+        function fxAdd(part) {
+          if (fxParticles.length > 430) fxParticles.shift();
+          fxParticles.push(part);
+          startFx();
+        }
+
+        function startFx() {
+          if (fxRunning || !fxCtx || document.hidden) return;
+          fxRunning = true;
+          fxLast = performance.now();
+          window.requestAnimationFrame(fxLoop);
+        }
+
+        document.addEventListener("visibilitychange", function () {
+          if (!document.hidden && (fxParticles.length || fxRings.length)) {
+            startFx();
+          }
+        });
+
+        function drawSparkle(x, y, r, alpha, color) {
+          fxCtx.save();
+          fxCtx.globalAlpha = alpha;
+          fxCtx.fillStyle = "rgba(" + color + ",1)";
+          fxCtx.beginPath();
+          fxCtx.moveTo(x, y - r);
+          fxCtx.quadraticCurveTo(x, y, x + r, y);
+          fxCtx.quadraticCurveTo(x, y, x, y + r);
+          fxCtx.quadraticCurveTo(x, y, x - r, y);
+          fxCtx.quadraticCurveTo(x, y, x, y - r);
+          fxCtx.fill();
+          fxCtx.restore();
+        }
+
+        function fxLoop(now) {
+          if (document.hidden) {
+            fxRunning = false;
+            return;
+          }
+          var dt = Math.min(0.05, (now - fxLast) / 1000 || 0.016);
+          fxLast = now;
+          var w = stageEl.clientWidth || window.innerWidth;
+          var h = stageEl.clientHeight || window.innerHeight;
+          fxCtx.clearRect(0, 0, w, h);
+
+          fxRings = fxRings.filter(function (ring) {
+            ring.age += dt;
+            var k = ring.age / ring.life;
+            if (k >= 1) return false;
+            var radius = 6 + (ring.maxR - 6) * (1 - Math.pow(1 - k, 3));
+            fxCtx.save();
+            fxCtx.globalAlpha = (1 - k) * 0.75;
+            fxCtx.strokeStyle = "rgba(222,208,255,1)";
+            fxCtx.lineWidth = 1.4;
+            fxCtx.beginPath();
+            fxCtx.ellipse(ring.x, ring.y, radius, radius * 0.82, 0, 0, Math.PI * 2);
+            fxCtx.stroke();
+            fxCtx.restore();
+            return true;
+          });
+
+          fxParticles = fxParticles.filter(function (pt) {
+            pt.age += dt;
+            if (pt.age >= pt.life) {
+              if (pt.type === "rocket") explodeFirework(pt);
+              return false;
+            }
+            var fadeIn = Math.min(1, pt.age / 0.08);
+            var alpha = fadeIn * Math.pow(1 - pt.age / pt.life, 1.4);
+            if (pt.type === "rocket") {
+              pt.vy += 190 * dt;
+              pt.x += pt.vx * dt;
+              pt.y += pt.vy * dt;
+              if (pt.y <= pt.targetY || pt.vy > -30) {
+                explodeFirework(pt);
+                return false;
+              }
+              fxCtx.save();
+              fxCtx.globalAlpha = 0.95;
+              fxCtx.strokeStyle = "rgba(255,240,214,1)";
+              fxCtx.lineWidth = 1.6;
+              fxCtx.beginPath();
+              fxCtx.moveTo(pt.x, pt.y + 13);
+              fxCtx.lineTo(pt.x, pt.y);
+              fxCtx.stroke();
+              fxCtx.restore();
+              return true;
+            }
+            pt.vy += (pt.gravity || 0) * dt;
+            var dragF = Math.pow(pt.drag || 0.94, dt * 60);
+            pt.vx *= dragF;
+            pt.vy *= dragF;
+            var px = pt.x;
+            var py = pt.y;
+            pt.x += pt.vx * dt;
+            pt.y += pt.vy * dt;
+            if (pt.type === "star") {
+              drawSparkle(pt.x, pt.y, pt.size * 3.2, alpha * 0.9, pt.color);
+            } else {
+              fxCtx.save();
+              fxCtx.globalAlpha = alpha;
+              fxCtx.strokeStyle = "rgba(" + pt.color + ",1)";
+              fxCtx.lineWidth = pt.size;
+              fxCtx.lineCap = "round";
+              fxCtx.beginPath();
+              fxCtx.moveTo(px - pt.vx * 0.028, py - pt.vy * 0.028);
+              fxCtx.lineTo(pt.x, pt.y);
+              fxCtx.stroke();
+              fxCtx.restore();
+            }
+            return true;
+          });
+
+          if (fxParticles.length || fxRings.length) {
+            window.requestAnimationFrame(fxLoop);
+          } else {
+            fxCtx.clearRect(0, 0, w, h);
+            fxRunning = false;
+          }
+        }
+
+        function burstAt(x, y) {
+          if (reduced || !fxCtx) return;
+          fxRings.push({ x: x, y: y, age: 0, life: 1.5, maxR: 118 });
+          fxRings.push({ x: x, y: y, age: -0.18, life: 1.7, maxR: 168 });
+          for (var i = 0; i < 128; i++) {
+            var ang = rand() * Math.PI * 2;
+            var layer = rand();
+            var speed =
+              layer < 0.4
+                ? 26 + rand() * 70
+                : layer < 0.8
+                  ? 80 + rand() * 110
+                  : 170 + rand() * 110;
+            fxAdd({
+              type: "dot",
+              x: x,
+              y: y,
+              vx: Math.cos(ang) * speed,
+              vy: Math.sin(ang) * speed * 0.86,
+              gravity: 24,
+              drag: 0.93,
+              size: 1 + rand() * 1.7,
+              color: FX_COLORS[Math.floor(rand() * FX_COLORS.length)],
+              age: -rand() * 0.14,
+              life: 1.25 + rand() * 0.95
+            });
+          }
+          for (var j = 0; j < 9; j++) {
+            var sang = rand() * Math.PI * 2;
+            var sspeed = 18 + rand() * 46;
+            fxAdd({
+              type: "star",
+              x: x,
+              y: y,
+              vx: Math.cos(sang) * sspeed,
+              vy: Math.sin(sang) * sspeed - 9,
+              gravity: 5,
+              drag: 0.97,
+              size: 1.6 + rand() * 1.6,
+              color: FX_COLORS[Math.floor(rand() * FX_COLORS.length)],
+              age: 0,
+              life: 2.8 + rand() * 1.4
+            });
+          }
+          startFx();
+        }
+
+        function explodeFirework(rocket) {
+          var count = Math.round(58 * (rocket.scale || 1));
+          for (var i = 0; i < count; i++) {
+            var ang = (i / count) * Math.PI * 2 + rand() * 0.22;
+            var speed = (52 + rand() * 128) * (rocket.scale || 1);
+            fxAdd({
+              type: rand() < 0.14 ? "star" : "dot",
+              x: rocket.x,
+              y: rocket.y,
+              vx: Math.cos(ang) * speed,
+              vy: Math.sin(ang) * speed * 0.92,
+              gravity: 58,
+              drag: 0.95,
+              size: 1 + rand() * 1.5,
+              color: FX_COLORS[Math.floor(rand() * FX_COLORS.length)],
+              age: 0,
+              life: 1.35 + rand() * 0.85
+            });
+          }
+        }
+
+        function launchFirework(xFrac, targetYFrac, scale) {
+          if (reduced || !fxCtx || document.hidden) return;
+          var w = stageEl.clientWidth || window.innerWidth;
+          var h = stageEl.clientHeight || window.innerHeight;
+          fxAdd({
+            type: "rocket",
+            x: xFrac * w,
+            y: h * 0.82,
+            vx: (rand() - 0.5) * 14,
+            vy: -(330 + rand() * 60),
+            targetY: targetYFrac * h,
+            scale: scale || 1,
+            age: 0,
+            life: 2.4
+          });
+        }
+
+        function stardustRise(x, y) {
+          if (reduced || !fxCtx) return;
+          for (var i = 0; i < 38; i++) {
+            fxAdd({
+              type: rand() < 0.3 ? "star" : "dot",
+              x: x + (rand() - 0.5) * 56,
+              y: y + (rand() - 0.5) * 12,
+              vx: (rand() - 0.5) * 34,
+              vy: -(42 + rand() * 78),
+              gravity: -8,
+              drag: 0.97,
+              size: 1 + rand() * 1.6,
+              color: FX_COLORS[Math.floor(rand() * FX_COLORS.length)],
+              age: -rand() * 0.35,
+              life: 1.5 + rand() * 0.9
+            });
+          }
+        }
+
+        function trailParticle(x, y) {
+          if (reduced || !fxCtx) return;
+          for (var i = 0; i < 2; i++) {
+            fxAdd({
+              type: "dot",
+              x: x + (rand() - 0.5) * 7,
+              y: y + (rand() - 0.5) * 7,
+              vx: (rand() - 0.5) * 16,
+              vy: 8 + rand() * 18,
+              gravity: 6,
+              drag: 0.95,
+              size: 0.8 + rand() * 1.2,
+              color: FX_COLORS[Math.floor(rand() * FX_COLORS.length)],
+              age: 0,
+              life: 0.55 + rand() * 0.4
+            });
+          }
+        }
+
+        /* ---------------- meteors she brings together ---------------- */
         var meteorLeft = document.getElementById("meteor-left");
         var meteorRight = document.getElementById("meteor-right");
         var starKnot = document.getElementById("star-knot");
@@ -1916,21 +2508,34 @@
         var meteorState = "hidden"; /* hidden | waiting | auto | met */
         var phase = "dark";
 
+        var lastTrailT = 0;
         function layoutMeteors() {
           if (!stageEl) return;
           meteorT = Math.max(0, Math.min(1, meteorT));
           var w = stageEl.clientWidth || window.innerWidth;
           var h = stageEl.clientHeight || window.innerHeight;
-          var y = (0.085 + 0.05 * meteorT) * h;
+          /* paths curve gently as the two are drawn to each other */
+          var y =
+            (0.085 + 0.05 * meteorT + Math.sin(meteorT * Math.PI) * 0.02) * h;
           var lx = (0.15 + 0.35 * meteorT) * w;
           var rx = (0.85 - 0.35 * meteorT) * w;
+          var angle = 16 - 9 * meteorT;
           meteorLeft.style.left = lx + "px";
           meteorLeft.style.top = y + "px";
           meteorLeft.style.transform =
-            "translate(-100%, -50%) rotate(16deg)";
+            "translate(-100%, -50%) rotate(" + angle + "deg)";
           meteorRight.style.left = rx + "px";
           meteorRight.style.top = y + "px";
-          meteorRight.style.transform = "translate(0, -50%) rotate(-16deg)";
+          meteorRight.style.transform =
+            "translate(0, -50%) rotate(" + -angle + "deg)";
+          if (
+            (meteorState === "waiting" || meteorState === "auto") &&
+            Math.abs(meteorT - lastTrailT) > 0.006
+          ) {
+            lastTrailT = meteorT;
+            trailParticle(lx, y);
+            trailParticle(rx, y);
+          }
         }
         window.__layoutMeteors = layoutMeteors;
         layoutMeteors();
@@ -1959,7 +2564,25 @@
           document.body.classList.remove("meteors-wait");
           document.body.classList.add("wish");
           document.body.classList.add("envelope-ready");
-          starKnot.classList.add("show");
+          var meetW = stageEl.clientWidth || window.innerWidth;
+          var meetH = stageEl.clientHeight || window.innerHeight;
+          burstAt(meetW / 2, meetH * 0.135);
+          document.body.classList.add("aurora-flash");
+          window.setTimeout(function () {
+            document.body.classList.remove("aurora-flash");
+          }, 2600);
+          window.setTimeout(
+            function () {
+              if (meteorState === "met") starKnot.classList.add("show");
+            },
+            reduced ? 60 : 340
+          );
+          window.setTimeout(function () {
+            launchFirework(0.13, 0.3, 0.85);
+          }, reduced ? 0 : 680);
+          window.setTimeout(function () {
+            launchFirework(0.87, 0.26, 1);
+          }, reduced ? 0 : 1520);
           meetGlow.classList.remove("play");
           void meetGlow.offsetWidth;
           meetGlow.classList.add("play");
@@ -2005,6 +2628,28 @@
           );
         }
 
+        var meteorInertia = 0;
+        var inertiaLast = 0;
+        function inertiaStep(now) {
+          if (meteorState !== "waiting" || !meteorInertia) return;
+          var dt = Math.min(0.05, (now - inertiaLast) / 1000 || 0.016);
+          inertiaLast = now;
+          meteorT = Math.max(0, Math.min(1, meteorT + meteorInertia * dt));
+          meteorInertia *= Math.exp(-dt * 2.3);
+          layoutMeteors();
+          if (meteorT >= 0.985) {
+            meteorInertia = 0;
+            meetMeteors();
+            return;
+          }
+          if (Math.abs(meteorInertia) < 0.05) {
+            meteorInertia = 0;
+            if (meteorT > 0.88) autoMeet();
+            return;
+          }
+          window.requestAnimationFrame(inertiaStep);
+        }
+
         [meteorLeft, meteorRight].forEach(function (el, idx) {
           var side = idx === 0 ? "left" : "right";
           var dragStartX = 0;
@@ -2012,6 +2657,9 @@
           var dragMoved = 0;
           var dragStartTime = 0;
           var draggingMeteor = false;
+          var lastMoveT = 0;
+          var lastMoveTime = 0;
+          var dragVel = 0;
           el.addEventListener("pointerdown", function (e) {
             if (meteorState !== "waiting") return;
             draggingMeteor = true;
@@ -2019,6 +2667,10 @@
             dragStartT = meteorT;
             dragMoved = 0;
             dragStartTime = performance.now();
+            lastMoveT = meteorT;
+            lastMoveTime = dragStartTime;
+            dragVel = 0;
+            meteorInertia = 0;
             try {
               el.setPointerCapture(e.pointerId);
             } catch (err) {}
@@ -2037,6 +2689,13 @@
                 ? dragStartT + dx / 0.35
                 : dragStartT - dx / 0.35;
             meteorT = Math.max(0, Math.min(1, t));
+            var moveNow = performance.now();
+            if (moveNow > lastMoveTime) {
+              dragVel =
+                ((meteorT - lastMoveT) / (moveNow - lastMoveTime)) * 1000;
+              lastMoveT = meteorT;
+              lastMoveTime = moveNow;
+            }
             layoutMeteors();
             if (meteorT >= 0.985) {
               draggingMeteor = false;
@@ -2050,6 +2709,10 @@
             var quick = performance.now() - dragStartTime < 400;
             if ((dragMoved < 9 && quick) || meteorT > 0.88) {
               autoMeet();
+            } else if (Math.abs(dragVel) > 0.22 && !reduced) {
+              meteorInertia = dragVel;
+              inertiaLast = performance.now();
+              window.requestAnimationFrame(inertiaStep);
             }
           }
           el.addEventListener("pointerup", endMeteorDrag);
@@ -2061,6 +2724,22 @@
             }
           });
         });
+
+        /* ---------------- crystal star tap ---------------- */
+        document
+          .getElementById("star-hit")
+          .addEventListener("click", function () {
+            if (progress < 0.85) return;
+            waveStart = performance.now();
+            flare = Math.max(flare, 0.55);
+            if (audioCtx && soundOn) {
+              var t0 = audioCtx.currentTime + 0.02;
+              toneNote(2093, t0, 0.07, 1.9);
+              toneNote(1567.98, t0 + 0.22, 0.06, 2.0);
+              toneNote(1318.5, t0 + 0.46, 0.055, 2.2);
+              toneNote(1046.5, t0 + 0.74, 0.05, 2.5);
+            }
+          });
 
         /* ---------------- three hidden stars ---------------- */
         var starToast = document.getElementById("star-toast");
@@ -2102,37 +2781,60 @@
         var paper = document.getElementById("paper");
         var envelopeBtn = document.getElementById("envelope-btn");
 
+        var envelopeOpening = false;
         envelopeBtn.addEventListener("click", function () {
           if (
             !document.body.classList.contains("envelope-ready") ||
-            phase === "letter"
+            phase === "letter" ||
+            envelopeOpening
           )
             return;
+          envelopeOpening = true;
           phase = "letter";
           envelopeBtn.setAttribute("aria-expanded", "true");
-          letter.setAttribute("aria-hidden", "false");
-          document.body.classList.add("letter-open");
-          window.requestAnimationFrame(function () {
-            window.requestAnimationFrame(function () {
-              letter.classList.add("open");
-            });
-          });
+          envelopeBtn.classList.add("opening");
+          var btnRect = envelopeBtn.getBoundingClientRect();
+          var stageRect = stageEl.getBoundingClientRect();
+          stardustRise(
+            btnRect.left - stageRect.left + btnRect.width / 2,
+            btnRect.top - stageRect.top
+          );
           window.setTimeout(function () {
-            letter.classList.add("open");
-          }, 140);
-          function scrollToLetter() {
-            window.scrollTo({
-              top: Math.max(0, letter.offsetTop - 14),
-              behavior: reduced ? "auto" : "smooth"
-            });
+            launchFirework(0.86, 0.27, 0.7);
+          }, reduced ? 0 : 260);
+          if (audioCtx && soundOn) {
+            var t0 = audioCtx.currentTime + 0.02;
+            toneNote(1567.98, t0, 0.06, 1.8);
+            toneNote(2093, t0 + 0.18, 0.05, 2.1);
           }
-          window.setTimeout(scrollToLetter, reduced ? 60 : 400);
-          window.setTimeout(scrollToLetter, reduced ? 200 : 1500);
           window.setTimeout(
             function () {
-              paper.focus({ preventScroll: true });
+              letter.setAttribute("aria-hidden", "false");
+              document.body.classList.add("letter-open");
+              window.requestAnimationFrame(function () {
+                window.requestAnimationFrame(function () {
+                  letter.classList.add("open");
+                });
+              });
+              window.setTimeout(function () {
+                letter.classList.add("open");
+              }, 140);
+              function scrollToLetter() {
+                window.scrollTo({
+                  top: Math.max(0, letter.offsetTop - 14),
+                  behavior: reduced ? "auto" : "smooth"
+                });
+              }
+              window.setTimeout(scrollToLetter, reduced ? 60 : 350);
+              window.setTimeout(scrollToLetter, reduced ? 200 : 1400);
+              window.setTimeout(
+                function () {
+                  paper.focus({ preventScroll: true });
+                },
+                reduced ? 260 : 1650
+              );
             },
-            reduced ? 260 : 1750
+            reduced ? 60 : 720
           );
         });
 
