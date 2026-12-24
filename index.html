@@ -154,7 +154,7 @@
         position: absolute;
         inset: 0;
         z-index: 0;
-        touch-action: pan-y;
+        touch-action: none;
         cursor: grab;
         pointer-events: auto;
       }
@@ -163,11 +163,15 @@
         cursor: grabbing;
       }
 
+      body.letter-open #scene {
+        touch-action: pan-y;
+      }
+
       #scene canvas {
         display: block;
       }
 
-      /* ---------- meteors: two streams meeting above the tree ---------- */
+      /* ---------- meteors she brings together herself ---------- */
       .meteors {
         position: absolute;
         inset: 0;
@@ -176,122 +180,239 @@
         pointer-events: none;
       }
 
-      .meteor {
+      .meteor-drag {
         position: absolute;
-        width: var(--len);
-        height: 1.5px;
-        border-radius: 999px;
+        left: 0;
+        top: 0;
+        width: 200px;
+        height: 52px;
         opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        touch-action: none;
+        cursor: grab;
+        transition: opacity 1.2s ease, visibility 0s linear 1.2s;
         will-change: transform, opacity;
       }
 
-      .meteor::after {
-        content: "";
-        position: absolute;
-        top: 50%;
-        width: 5px;
-        height: 5px;
-        border-radius: 50%;
-        background: #f4efff;
-        box-shadow: 0 0 12px 3px rgba(205, 185, 255, 0.85);
-        transform: translateY(-50%);
+      body.meteors-wait .meteor-drag {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition: opacity 1.2s ease, visibility 0s;
       }
 
-      /* from the left, head leading on the right end */
-      .meteor.from-left {
-        left: var(--x);
-        top: var(--y);
+      .meteor-drag:active { cursor: grabbing; }
+      .meteor-drag:focus-visible {
+        outline: 2px solid rgba(216, 196, 255, 0.85);
+        outline-offset: 4px;
+        border-radius: 999px;
+      }
+
+      .meteor-inner {
+        position: absolute;
+        inset: 0;
+        animation: meteor-bob 3.4s ease-in-out infinite alternate;
+      }
+
+      .meteor-drag.from-right .meteor-inner { animation-delay: -1.7s; }
+
+      @keyframes meteor-bob {
+        from { transform: translateY(-3px); }
+        to { transform: translateY(3px); }
+      }
+
+      .meteor-tail {
+        position: absolute;
+        top: 50%;
+        width: 200px;
+        height: 2px;
+        border-radius: 999px;
+        transform: translateY(-50%);
+        filter: drop-shadow(0 0 6px rgba(205, 185, 255, 0.55));
+      }
+
+      .meteor-drag.from-left .meteor-tail {
+        right: 0;
         background: linear-gradient(
           90deg,
           rgba(190, 170, 255, 0),
-          rgba(205, 188, 255, 0.38) 55%,
+          rgba(205, 188, 255, 0.32) 52%,
           rgba(246, 242, 255, 0.95)
         );
-        transform-origin: right center;
       }
 
-      .meteor.from-left::after { right: -2px; }
-
-      /* from the right, head leading on the left end */
-      .meteor.from-right {
-        right: var(--x);
-        top: var(--y);
+      .meteor-drag.from-right .meteor-tail {
+        left: 0;
         background: linear-gradient(
           270deg,
           rgba(190, 170, 255, 0),
-          rgba(205, 188, 255, 0.38) 55%,
+          rgba(205, 188, 255, 0.32) 52%,
           rgba(246, 242, 255, 0.95)
         );
-        transform-origin: left center;
       }
 
-      .meteor.from-right::after { left: -2px; }
-
-      .meteors.play .meteor.from-left {
-        animation: meteor-from-left var(--dur) cubic-bezier(0.3, 0.55, 0.35, 1)
-          var(--delay) both;
+      /* soft halo around the tail, nebula still shows through */
+      .meteor-tail::before {
+        content: "";
+        position: absolute;
+        inset: -9px 0;
+        border-radius: 999px;
+        background: radial-gradient(
+          ellipse 72% 100% at 50% 50%,
+          rgba(205, 188, 255, 0.20),
+          transparent 72%
+        );
       }
 
-      .meteors.play .meteor.from-right {
-        animation: meteor-from-right var(--dur) cubic-bezier(0.3, 0.55, 0.35, 1)
-          var(--delay) both;
+      .meteor-head {
+        position: absolute;
+        top: 50%;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #f6f1ff;
+        box-shadow:
+          0 0 10px 3px rgba(220, 205, 255, 0.9),
+          0 0 26px 9px rgba(190, 165, 250, 0.38);
+        transform: translateY(-50%);
       }
 
-      @keyframes meteor-from-left {
-        0% {
-          opacity: 0;
-          transform: translate3d(-6vw, -3.5vh, 0) rotate(17deg) scaleX(0.5);
-        }
-        16% { opacity: 0.95; }
-        62% { opacity: 0.95; }
-        100% {
-          opacity: 0;
-          transform: translate3d(37vw, 8.5vh, 0) rotate(17deg) scaleX(1);
-        }
-      }
+      .meteor-drag.from-left .meteor-head { right: -3px; }
+      .meteor-drag.from-right .meteor-head { left: -3px; }
 
-      @keyframes meteor-from-right {
-        0% {
-          opacity: 0;
-          transform: translate3d(6vw, -3.5vh, 0) rotate(-17deg) scaleX(0.5);
-        }
-        16% { opacity: 0.95; }
-        62% { opacity: 0.95; }
-        100% {
-          opacity: 0;
-          transform: translate3d(-37vw, 8.5vh, 0) rotate(-17deg) scaleX(1);
-        }
-      }
-
-      /* the brief brightening where the two streams meet */
-      .meteor-meet {
+      /* the little star knot left where they meet */
+      .star-knot {
         position: absolute;
         left: 50%;
         top: 13.5%;
-        width: 130px;
-        height: 130px;
+        width: 34px;
+        height: 34px;
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.4) rotate(-14deg);
+        transition:
+          opacity 1.1s ease,
+          transform 1.1s cubic-bezier(0.22, 0.8, 0.3, 1.25);
+        filter: drop-shadow(0 0 9px rgba(232, 214, 255, 0.85));
+      }
+
+      .star-knot.show {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1) rotate(0deg);
+        animation: knot-breathe 3.6s ease-in-out 1.2s infinite alternate;
+      }
+
+      @keyframes knot-breathe {
+        from { opacity: 0.82; }
+        to { opacity: 1; }
+      }
+
+      .meet-glow {
+        position: absolute;
+        left: 50%;
+        top: 13.5%;
+        width: 150px;
+        height: 150px;
         border-radius: 50%;
         opacity: 0;
         background: radial-gradient(
           circle,
-          rgba(248, 244, 255, 0.95) 0%,
-          rgba(212, 192, 255, 0.45) 34%,
-          rgba(170, 145, 240, 0.14) 58%,
+          rgba(248, 244, 255, 0.9) 0%,
+          rgba(212, 192, 255, 0.42) 34%,
+          rgba(170, 145, 240, 0.13) 58%,
           transparent 72%
         );
         transform: translate(-50%, -50%) scale(0.35);
         will-change: transform, opacity;
       }
 
-      .meteors.play .meteor-meet {
-        animation: meteor-meet-glow 2.6s ease-out 0.55s both;
+      .meet-glow.play {
+        animation: meteor-meet-glow 2.4s ease-out both;
       }
 
       @keyframes meteor-meet-glow {
         0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
-        38% { opacity: 0.9; transform: translate(-50%, -50%) scale(1); }
-        62% { opacity: 0.55; transform: translate(-50%, -50%) scale(1.25); }
-        100% { opacity: 0; transform: translate(-50%, -50%) scale(1.6); }
+        34% { opacity: 0.9; transform: translate(-50%, -50%) scale(1); }
+        100% { opacity: 0; transform: translate(-50%, -50%) scale(1.65); }
+      }
+
+      /* ---------- three hidden stars on the tree ---------- */
+      .hidden-star {
+        position: absolute;
+        z-index: 3;
+        left: var(--x);
+        top: var(--y);
+        width: 46px;
+        height: 46px;
+        margin: -23px 0 0 -23px;
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: pointer;
+        touch-action: manipulation;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 1.4s ease 0.8s, visibility 0s linear 2.2s;
+      }
+
+      body.lit .hidden-star {
+        opacity: 0.5;
+        visibility: visible;
+        pointer-events: auto;
+        transition: opacity 1.4s ease 1.6s, visibility 0s linear 1.6s;
+      }
+
+      .hidden-star svg {
+        display: block;
+        margin: auto;
+        filter: drop-shadow(0 0 5px rgba(255, 226, 170, 0.55));
+        transition: transform 0.5s ease;
+      }
+
+      .hidden-star.found { opacity: 1; }
+      .hidden-star.found svg {
+        transform: scale(1.35) rotate(14deg);
+        filter: drop-shadow(0 0 11px rgba(255, 214, 140, 0.95));
+      }
+
+      .hidden-star:focus-visible {
+        outline: 2px solid rgba(255, 226, 170, 0.9);
+        outline-offset: 2px;
+        border-radius: 50%;
+      }
+
+      .star-toast {
+        position: absolute;
+        z-index: 5;
+        left: 50%;
+        bottom: 168px;
+        transform: translate(-50%, 8px);
+        margin: 0;
+        padding: 10px 20px;
+        border-radius: 999px;
+        background: rgba(38, 25, 66, 0.62);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(226, 201, 152, 0.4);
+        color: #f7ecd4;
+        font-size: 15px;
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition:
+          opacity 0.7s ease,
+          transform 0.7s ease,
+          visibility 0s linear 0.7s;
+      }
+
+      .star-toast.show {
+        opacity: 1;
+        visibility: visible;
+        transform: translate(-50%, 0);
+        transition: opacity 0.7s ease, transform 0.7s ease, visibility 0s;
       }
 
       /* ---------- layout ---------- */
@@ -483,10 +604,10 @@
 
       .drag-hint {
         margin: 0 0 14px;
-        font-size: 12.5px;
-        letter-spacing: 0.3em;
-        text-indent: 0.3em;
-        color: rgba(226, 205, 238, 0.5);
+        font-size: 13px;
+        letter-spacing: 0.16em;
+        text-indent: 0.16em;
+        color: rgba(232, 216, 248, 0.66);
         opacity: 0;
         transition: opacity 1.1s ease;
       }
@@ -496,10 +617,38 @@
         transition-delay: 2.6s;
       }
 
+      body.meteors-wait .drag-hint,
       body.wish .drag-hint,
-      body.dragged .drag-hint {
+      body.brushed .drag-hint {
         opacity: 0;
         transition-delay: 0s;
+      }
+
+      .meteor-hint {
+        margin: 0;
+        font-size: clamp(17px, 4.9vw, 20px);
+        line-height: 1.6;
+        letter-spacing: 0.1em;
+        color: #f7edf8;
+        text-shadow: 0 2px 16px rgba(0, 0, 0, 0.7);
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity 1.2s ease, transform 1.2s ease;
+        pointer-events: none;
+      }
+
+      .meteor-hint span {
+        display: block;
+        margin-top: 4px;
+        font-size: 12.5px;
+        letter-spacing: 0.24em;
+        text-indent: 0.24em;
+        color: rgba(226, 205, 238, 0.62);
+      }
+
+      body.meteors-wait .meteor-hint {
+        opacity: 1;
+        transform: translateY(0);
       }
 
       .wish-line {
@@ -560,7 +709,7 @@
         flex: none;
       }
 
-      body.wish .envelope-btn {
+      body.envelope-ready .envelope-btn {
         opacity: 1;
         visibility: visible;
         transform: translateY(0) scale(1);
@@ -574,6 +723,21 @@
       body.letter-open .envelope-btn {
         opacity: 0.85;
         pointer-events: none;
+      }
+
+      body.envelope-ready:not(.letter-open) .envelope-btn {
+        animation: envelope-glow 2.8s ease-in-out infinite alternate;
+      }
+
+      @keyframes envelope-glow {
+        from {
+          box-shadow: 0 0 18px rgba(255, 196, 110, 0.3);
+          border-color: rgba(255, 205, 150, 0.45);
+        }
+        to {
+          box-shadow: 0 0 40px rgba(255, 205, 125, 0.62);
+          border-color: rgba(255, 220, 165, 0.85);
+        }
       }
 
       .envelope-btn:active {
@@ -755,12 +919,14 @@
           animation: none;
         }
 
-        .meteors.play .meteor {
-          animation: meteor-fade 1.15s ease var(--delay) both;
+        .meteor-inner,
+        .star-knot.show,
+        body.envelope-ready:not(.letter-open) .envelope-btn {
+          animation: none;
         }
 
-        .meteors.play .meteor-meet {
-          animation: meteor-fade 1.4s ease 0.3s both;
+        .meet-glow.play {
+          animation: meteor-fade 1.4s ease both;
         }
 
         .nebula::before,
@@ -801,7 +967,9 @@
         }
         .card,
         .envelope-btn,
-        .drag-hint {
+        .drag-hint,
+        .meteor-hint,
+        .hidden-star {
           display: none;
         }
         .wish-line {
@@ -829,25 +997,78 @@
       <section class="stage" aria-label="一棵星尘汇聚的圣诞树">
     <div id="scene" aria-hidden="true"></div>
 
-    <div class="meteors" id="meteors" aria-hidden="true">
-      <span
-        class="meteor from-left"
-        style="--x: 1%; --y: 9.5%; --len: 190px; --delay: 0s; --dur: 2.15s"
-      ></span>
-      <span
-        class="meteor from-right"
-        style="--x: 1%; --y: 9.5%; --len: 190px; --delay: 0s; --dur: 2.15s"
-      ></span>
-      <span
-        class="meteor from-left"
-        style="--x: -4%; --y: 14.5%; --len: 150px; --delay: 0.5s; --dur: 2.05s"
-      ></span>
-      <span
-        class="meteor from-right"
-        style="--x: -4%; --y: 14.5%; --len: 150px; --delay: 0.5s; --dur: 2.05s"
-      ></span>
-      <span class="meteor-meet"></span>
+    <div class="meteors" id="meteors">
+      <div
+        class="meteor-drag from-left"
+        id="meteor-left"
+        role="button"
+        tabindex="0"
+        aria-label="把左边的流星拖向中间，或轻点让两道流星相遇"
+      >
+        <div class="meteor-inner">
+          <span class="meteor-tail"></span>
+          <span class="meteor-head"></span>
+        </div>
+      </div>
+      <div
+        class="meteor-drag from-right"
+        id="meteor-right"
+        role="button"
+        tabindex="0"
+        aria-label="把右边的流星拖向中间，或轻点让两道流星相遇"
+      >
+        <div class="meteor-inner">
+          <span class="meteor-tail"></span>
+          <span class="meteor-head"></span>
+        </div>
+      </div>
+      <div class="meet-glow" id="meet-glow" aria-hidden="true"></div>
+      <div class="star-knot" id="star-knot" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none">
+          <path
+            d="M17 1 L19.6 14.4 L33 17 L19.6 19.6 L17 33 L14.4 19.6 L1 17 L14.4 14.4 Z"
+            fill="#fdf6e3"
+          />
+          <circle cx="17" cy="17" r="3.2" fill="#ffe9b8" />
+        </svg>
+      </div>
     </div>
+
+    <button
+      class="hidden-star"
+      type="button"
+      style="--x: 30%; --y: 45%"
+      data-line="想你的时候，星星会亮。"
+      aria-label="树上藏着的一颗小星星"
+    >
+      <svg width="17" height="17" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+        <path d="M17 1 L19.6 14.4 L33 17 L19.6 19.6 L17 33 L14.4 19.6 L1 17 L14.4 14.4 Z" fill="#ffe9b8" />
+      </svg>
+    </button>
+    <button
+      class="hidden-star"
+      type="button"
+      style="--x: 69%; --y: 36%"
+      data-line="你的手，我来捂暖。"
+      aria-label="树上藏着的一颗小星星"
+    >
+      <svg width="15" height="15" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+        <path d="M17 1 L19.6 14.4 L33 17 L19.6 19.6 L17 33 L14.4 19.6 L1 17 L14.4 14.4 Z" fill="#ffe9b8" />
+      </svg>
+    </button>
+    <button
+      class="hidden-star"
+      type="button"
+      style="--x: 64%; --y: 63%"
+      data-line="明年，我们一起点亮它。"
+      aria-label="树上藏着的一颗小星星"
+    >
+      <svg width="16" height="16" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+        <path d="M17 1 L19.6 14.4 L33 17 L19.6 19.6 L17 33 L14.4 19.6 L1 17 L14.4 14.4 Z" fill="#ffe9b8" />
+      </svg>
+    </button>
+    <p class="star-toast" id="star-toast" aria-live="polite"></p>
+
         <p class="date-mark" aria-hidden="true">12 · 25</p>
 
         <div class="card" id="card">
@@ -863,7 +1084,11 @@
         </div>
 
         <div class="caption">
-          <p class="drag-hint" aria-hidden="true">拖 动 它 ， 慢 慢 转</p>
+          <p class="drag-hint" aria-hidden="true">轻划树枝，灯会亮 · 拖空白处慢慢转</p>
+          <p class="meteor-hint" aria-live="polite">
+            把两道流星，拖到一起
+            <span>轻点任意一道也可以</span>
+          </p>
           <p class="wish-line" aria-live="polite">刚才那颗，你许愿了吗？</p>
           <button
             class="envelope-btn"
@@ -982,6 +1207,8 @@
         var dragging = false;
         var lastPointerX = 0;
         var lastPointerY = 0;
+        var brushPoints = [];
+        var pointerMode = null;
         var renderer = null;
         var scene = null;
         var camera = null;
@@ -1160,11 +1387,17 @@
             new THREE.Float32BufferAttribute(delays, 1)
           );
 
+          var brushUniform = [];
+          for (var bi = 0; bi < 14; bi++) {
+            brushUniform.push(new THREE.Vector3(0, 0, 0));
+          }
           uniforms = {
             uProgress: { value: 0 },
             uTime: { value: 0 },
             uPixelRatio: { value: 1 },
-            uFlare: { value: 0 }
+            uFlare: { value: 0 },
+            uAspect: { value: 1 },
+            uBrush: { value: brushUniform }
           };
 
           var mat = new THREE.ShaderMaterial({
@@ -1181,8 +1414,11 @@
               "uniform float uTime;",
               "uniform float uPixelRatio;",
               "uniform float uFlare;",
+              "uniform float uAspect;",
+              "uniform vec3 uBrush[14];",
               "varying vec3 vColor;",
               "varying float vAlpha;",
+              "varying float vBrush;",
               "void main() {",
               "  float p = clamp((uProgress - aDelay) / 0.38, 0.0, 1.0);",
               "  p = p * p * (3.0 - 2.0 * p);",
@@ -1194,22 +1430,32 @@
               "  vec3 pos = mix(start, position, p);",
               "  pos.y += sin(uTime * 0.8 + aDelay * 60.0) * 0.018 * p;",
               "  float tw = 0.87 + 0.13 * sin(uTime * (0.65 + aDelay * 1.1) + aDelay * 90.0);",
-              "  vColor = aColor * (0.5 + 0.56 * p) * (1.0 + uFlare * 0.42);",
-              "  vAlpha = mix(0.5, 1.0, p) * tw;",
               "  vec4 mv = modelViewMatrix * vec4(pos, 1.0);",
-              "  float size = aSize * (0.75 + 0.45 * p) * (1.0 + uFlare * 0.55);",
-              "  gl_PointSize = clamp(size * uPixelRatio * (13.5 / -mv.z), 1.0, 42.0 * uPixelRatio);",
               "  gl_Position = projectionMatrix * mv;",
+              "  vec2 ndc = gl_Position.xy / gl_Position.w;",
+              "  float brushGlow = 0.0;",
+              "  for (int i = 0; i < 14; i++) {",
+              "    vec2 bd = vec2((ndc.x - uBrush[i].x) * uAspect, ndc.y - uBrush[i].y);",
+              "    brushGlow += smoothstep(0.17, 0.0, length(bd)) * uBrush[i].z;",
+              "  }",
+              "  vBrush = min(brushGlow, 0.85) * p;",
+              "  vColor = aColor * (0.5 + 0.56 * p) * (1.0 + uFlare * 0.42);",
+              "  vColor += vec3(1.0, 0.8, 0.42) * vBrush * 0.55;",
+              "  vAlpha = mix(0.5, 1.0, p) * tw;",
+              "  float size = aSize * (0.75 + 0.45 * p) * (1.0 + uFlare * 0.55) * (1.0 + vBrush * 0.5);",
+              "  gl_PointSize = clamp(size * uPixelRatio * (13.5 / -mv.z), 1.0, 46.0 * uPixelRatio);",
               "}"
             ].join("\n"),
             fragmentShader: [
               "varying vec3 vColor;",
               "varying float vAlpha;",
+              "varying float vBrush;",
               "void main() {",
               "  float d = length(gl_PointCoord - 0.5);",
-              "  float a = smoothstep(0.5, 0.04, d) * vAlpha;",
+              "  float a = smoothstep(0.5, 0.04, d) * vAlpha * (1.0 + vBrush * 0.55);",
               "  if (a < 0.003) discard;",
               "  vec3 col = mix(vColor, vec3(1.0), smoothstep(0.2, 0.0, d) * 0.55);",
+              "  col = mix(col, vec3(1.0, 0.85, 0.52), clamp(vBrush, 0.0, 1.0) * 0.55);",
               "  gl_FragColor = vec4(col, a);",
               "}"
             ].join("\n")
@@ -1369,18 +1615,52 @@
             camera.position.set(0, 0.35, camera.aspect < 0.75 ? 13.4 : 11.2);
             camera.lookAt(0, -0.15, 0);
             camera.updateProjectionMatrix();
-            if (uniforms) uniforms.uPixelRatio.value = dpr;
+            if (uniforms) {
+              uniforms.uPixelRatio.value = dpr;
+              uniforms.uAspect.value = w / h;
+            }
+            if (window.__layoutMeteors) window.__layoutMeteors();
           }
           window.addEventListener("resize", resize);
           resize();
 
+          var lastBrushX = -999;
+          var lastBrushY = -999;
+          function addBrushPoint(e) {
+            var rect = holder.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            var nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            var ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
+            brushPoints.push({ x: nx, y: ny, t0: performance.now() });
+            if (brushPoints.length > 14) brushPoints.shift();
+            lastBrushX = e.clientX;
+            lastBrushY = e.clientY;
+            document.body.classList.add("brushed");
+          }
           holder.addEventListener("pointerdown", function (e) {
-            dragging = true;
-            lastPointerX = e.clientX;
-            lastPointerY = e.clientY;
-            rotVel = 0;
+            var rect = holder.getBoundingClientRect();
+            var rx = rect.width ? (e.clientX - rect.left) / rect.width : 0;
+            var ry = rect.height ? (e.clientY - rect.top) / rect.height : 0;
+            var onTree =
+              progress > 0.8 && rx > 0.19 && rx < 0.81 && ry > 0.15 && ry < 0.82;
+            if (onTree) {
+              pointerMode = "brush";
+              addBrushPoint(e);
+            } else {
+              pointerMode = "rotate";
+              dragging = true;
+              lastPointerX = e.clientX;
+              lastPointerY = e.clientY;
+              rotVel = 0;
+            }
           });
           window.addEventListener("pointermove", function (e) {
+            if (pointerMode === "brush") {
+              var bdx = e.clientX - lastBrushX;
+              var bdy = e.clientY - lastBrushY;
+              if (bdx * bdx + bdy * bdy > 36) addBrushPoint(e);
+              return;
+            }
             if (!dragging) return;
             var dx = e.clientX - lastPointerX;
             var dy = e.clientY - lastPointerY;
@@ -1393,6 +1673,7 @@
           });
           function endDrag() {
             dragging = false;
+            pointerMode = null;
           }
           window.addEventListener("pointerup", endDrag);
           window.addEventListener("pointercancel", endDrag);
@@ -1419,6 +1700,26 @@
               if (k >= 1) progress = progressTarget;
             }
             uniforms.uProgress.value = progress;
+            if (uniforms.uBrush) {
+              var nowMs = performance.now();
+              brushPoints = brushPoints.filter(function (bp) {
+                return nowMs - bp.t0 < 2400;
+              });
+              for (var bu = 0; bu < 14; bu++) {
+                var vec = uniforms.uBrush.value[bu];
+                var bp2 = brushPoints[bu];
+                if (bp2) {
+                  var age = (nowMs - bp2.t0) / 1000;
+                  var strength =
+                    age < 0.12
+                      ? age / 0.12
+                      : Math.exp(-(age - 0.12) / 0.6);
+                  vec.set(bp2.x, bp2.y, strength);
+                } else {
+                  vec.set(0, 0, 0);
+                }
+              }
+            }
             uniforms.uTime.value = reduced ? 0 : t;
             flare = Math.max(0, flare - dt * 0.55);
             uniforms.uFlare.value = flare;
@@ -1515,7 +1816,7 @@
         var musicTimer = null;
         var soundOn = true;
 
-        function note(freq, when, vol, dur) {
+        function toneNote(freq, when, vol, dur) {
           var osc = audioCtx.createOscillator();
           var gain = audioCtx.createGain();
           osc.type = "sine";
@@ -1546,8 +1847,8 @@
           ];
           var t0 = audioCtx.currentTime + 0.06;
           seq.forEach(function (f, i) {
-            note(f, t0 + i * 0.44, 0.11, 1.9);
-            if (i % 4 === 0) note(f / 2, t0 + i * 0.44, 0.045, 2.6);
+            toneNote(f, t0 + i * 0.44, 0.11, 1.9);
+            if (i % 4 === 0) toneNote(f / 2, t0 + i * 0.44, 0.045, 2.6);
           });
         }
 
@@ -1574,7 +1875,7 @@
             var t0 = audioCtx.currentTime + 0.05;
             [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach(
               function (f, i) {
-                note(f, t0 + i * 0.3, 0.1, 2.2);
+                toneNote(f, t0 + i * 0.3, 0.1, 2.2);
               }
             );
             playPhrase();
@@ -1605,25 +1906,184 @@
           }
         });
 
-        /* ---------------- meteors ---------------- */
-        var meteors = document.getElementById("meteors");
-        var meteorTimer = null;
-        function playMeteors() {
-          meteors.classList.remove("play");
-          void meteors.offsetWidth;
-          meteors.classList.add("play");
+        /* ---------------- meteors she brings together ---------------- */
+        var stageEl = document.querySelector(".stage");
+        var meteorLeft = document.getElementById("meteor-left");
+        var meteorRight = document.getElementById("meteor-right");
+        var starKnot = document.getElementById("star-knot");
+        var meetGlow = document.getElementById("meet-glow");
+        var meteorT = 0;
+        var meteorState = "hidden"; /* hidden | waiting | auto | met */
+        var phase = "dark";
+
+        function layoutMeteors() {
+          if (!stageEl) return;
+          meteorT = Math.max(0, Math.min(1, meteorT));
+          var w = stageEl.clientWidth || window.innerWidth;
+          var h = stageEl.clientHeight || window.innerHeight;
+          var y = (0.085 + 0.05 * meteorT) * h;
+          var lx = (0.15 + 0.35 * meteorT) * w;
+          var rx = (0.85 - 0.35 * meteorT) * w;
+          meteorLeft.style.left = lx + "px";
+          meteorLeft.style.top = y + "px";
+          meteorLeft.style.transform =
+            "translate(-100%, -50%) rotate(16deg)";
+          meteorRight.style.left = rx + "px";
+          meteorRight.style.top = y + "px";
+          meteorRight.style.transform = "translate(0, -50%) rotate(-16deg)";
+        }
+        window.__layoutMeteors = layoutMeteors;
+        layoutMeteors();
+
+        function showMeteors() {
+          if (meteorState === "met") return;
+          meteorState = "waiting";
+          document.body.classList.add("meteors-wait");
+          layoutMeteors();
+        }
+
+        function resetMeteors() {
+          meteorT = 0;
+          meteorState = "waiting";
+          starKnot.classList.remove("show");
+          document.body.classList.remove("wish");
+          document.body.classList.add("meteors-wait");
+          layoutMeteors();
+        }
+
+        function meetMeteors() {
+          if (meteorState === "met") return;
+          meteorState = "met";
+          meteorT = 1;
+          layoutMeteors();
+          document.body.classList.remove("meteors-wait");
+          document.body.classList.add("wish");
+          document.body.classList.add("envelope-ready");
+          starKnot.classList.add("show");
+          meetGlow.classList.remove("play");
+          void meetGlow.offsetWidth;
+          meetGlow.classList.add("play");
           flare = 1;
-          window.clearTimeout(meteorTimer);
-          meteorTimer = window.setTimeout(
+          if (phase !== "letter") phase = "wish";
+          envelopeBtn.hidden = false;
+          if (audioCtx && soundOn) {
+            var t0 = audioCtx.currentTime + 0.03;
+            toneNote(1318.5, t0, 0.09, 2.2);
+            toneNote(1567.98, t0 + 0.16, 0.08, 2.4);
+            toneNote(2093, t0 + 0.34, 0.06, 2.8);
+          }
+        }
+
+        function autoMeet() {
+          if (meteorState !== "waiting") return;
+          meteorState = "auto";
+          var from = meteorT;
+          var start = performance.now();
+          var dur = reduced ? 350 : 1500;
+          function step(now) {
+            var k = Math.min(1, (now - start) / dur);
+            var e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+            e = Math.max(0, Math.min(1, e));
+            meteorT = from + (1 - from) * e;
+            layoutMeteors();
+            if (k < 1 && meteorState === "auto") {
+              window.requestAnimationFrame(step);
+            } else if (meteorState === "auto") {
+              meetMeteors();
+            }
+          }
+          window.requestAnimationFrame(step);
+          window.setTimeout(
             function () {
-              meteors.classList.remove("play");
+              if (meteorState === "auto") {
+                meteorT = 1;
+                layoutMeteors();
+                meetMeteors();
+              }
             },
-            reduced ? 2400 : 3450
+            dur + 150
           );
         }
 
+        [meteorLeft, meteorRight].forEach(function (el, idx) {
+          var side = idx === 0 ? "left" : "right";
+          var dragStartX = 0;
+          var dragStartT = 0;
+          var dragMoved = 0;
+          var dragStartTime = 0;
+          var draggingMeteor = false;
+          el.addEventListener("pointerdown", function (e) {
+            if (meteorState !== "waiting") return;
+            draggingMeteor = true;
+            dragStartX = e.clientX;
+            dragStartT = meteorT;
+            dragMoved = 0;
+            dragStartTime = performance.now();
+            try {
+              el.setPointerCapture(e.pointerId);
+            } catch (err) {}
+            e.preventDefault();
+          });
+          el.addEventListener("pointermove", function (e) {
+            if (!draggingMeteor || meteorState !== "waiting") return;
+            var w = stageEl.clientWidth || window.innerWidth;
+            var dx = (e.clientX - dragStartX) / w;
+            dragMoved = Math.max(
+              dragMoved,
+              Math.abs(e.clientX - dragStartX)
+            );
+            var t =
+              side === "left"
+                ? dragStartT + dx / 0.35
+                : dragStartT - dx / 0.35;
+            meteorT = Math.max(0, Math.min(1, t));
+            layoutMeteors();
+            if (meteorT >= 0.985) {
+              draggingMeteor = false;
+              meetMeteors();
+            }
+          });
+          function endMeteorDrag() {
+            if (!draggingMeteor) return;
+            draggingMeteor = false;
+            if (meteorState !== "waiting") return;
+            var quick = performance.now() - dragStartTime < 400;
+            if ((dragMoved < 9 && quick) || meteorT > 0.88) {
+              autoMeet();
+            }
+          }
+          el.addEventListener("pointerup", endMeteorDrag);
+          el.addEventListener("pointercancel", endMeteorDrag);
+          el.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              autoMeet();
+            }
+          });
+        });
+
+        /* ---------------- three hidden stars ---------------- */
+        var starToast = document.getElementById("star-toast");
+        var toastTimer = null;
+        document
+          .querySelectorAll(".hidden-star")
+          .forEach(function (star) {
+            star.addEventListener("click", function () {
+              var first = !star.classList.contains("found");
+              star.classList.add("found");
+              starToast.textContent = star.getAttribute("data-line");
+              starToast.classList.add("show");
+              window.clearTimeout(toastTimer);
+              toastTimer = window.setTimeout(function () {
+                starToast.classList.remove("show");
+              }, 3800);
+              if (first && audioCtx && soundOn) {
+                toneNote(1760, audioCtx.currentTime + 0.02, 0.07, 1.8);
+              }
+            });
+          });
+
         /* ---------------- the flow ---------------- */
-        var phase = "dark";
         document
           .getElementById("start-btn")
           .addEventListener("click", function () {
@@ -1635,19 +2095,7 @@
             progressFrom = progress;
             progressTarget = 1;
             progressStart = performance.now();
-            window.setTimeout(playMeteors, reduced ? 500 : 3600);
-            window.setTimeout(
-              function () {
-                phase = "wish";
-                envelopeBtn.hidden = false;
-                window.requestAnimationFrame(function () {
-                  window.requestAnimationFrame(function () {
-                    document.body.classList.add("wish");
-                  });
-                });
-              },
-              reduced ? 1600 : 5600
-            );
+            window.setTimeout(showMeteors, reduced ? 700 : 4400);
           });
 
         var letter = document.getElementById("letter");
@@ -1655,7 +2103,11 @@
         var envelopeBtn = document.getElementById("envelope-btn");
 
         envelopeBtn.addEventListener("click", function () {
-          if (phase !== "wish") return;
+          if (
+            !document.body.classList.contains("envelope-ready") ||
+            phase === "letter"
+          )
+            return;
           phase = "letter";
           envelopeBtn.setAttribute("aria-expanded", "true");
           letter.setAttribute("aria-hidden", "false");
@@ -1665,6 +2117,9 @@
               letter.classList.add("open");
             });
           });
+          window.setTimeout(function () {
+            letter.classList.add("open");
+          }, 140);
           function scrollToLetter() {
             window.scrollTo({
               top: Math.max(0, letter.offsetTop - 14),
@@ -1692,7 +2147,7 @@
               window.setTimeout(window.__resumeTree, 500);
               window.setTimeout(window.__resumeTree, 1100);
             }
-            window.setTimeout(playMeteors, reduced ? 80 : 650);
+            window.setTimeout(resetMeteors, reduced ? 80 : 650);
           });
       })();
     </script>
