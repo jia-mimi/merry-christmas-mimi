@@ -1006,6 +1006,10 @@
       }
 
       .letter-text .script-title {
+        font-family:
+          "Great Vibes", "Pinyon Script", "Snell Roundhand",
+          "Apple Chancery", "Segoe Script", "Brush Script MT", cursive;
+        font-weight: 400;
         text-align: center;
         font-size: clamp(42px, 11.8vw, 54px);
         white-space: nowrap;
@@ -2256,9 +2260,14 @@
         window.addEventListener("resize", resizeFx);
         resizeFx();
 
+        var fxSpawnQueue = null;
         function fxAdd(part) {
-          if (fxParticles.length > 430) fxParticles.shift();
-          fxParticles.push(part);
+          if (fxSpawnQueue) {
+            fxSpawnQueue.push(part);
+          } else {
+            if (fxParticles.length > 430) fxParticles.shift();
+            fxParticles.push(part);
+          }
           startFx();
         }
 
@@ -2302,9 +2311,13 @@
 
           fxRings = fxRings.filter(function (ring) {
             ring.age += dt;
-            var k = ring.age / ring.life;
+            if (ring.age < 0) return true;
+            var k = Math.min(1, ring.age / ring.life);
             if (k >= 1) return false;
-            var radius = 6 + (ring.maxR - 6) * (1 - Math.pow(1 - k, 3));
+            var radius = Math.max(
+              0.5,
+              6 + (ring.maxR - 6) * (1 - Math.pow(1 - k, 3))
+            );
             fxCtx.save();
             fxCtx.globalAlpha = (1 - k) * 0.75;
             fxCtx.strokeStyle = "rgba(222,208,255,1)";
@@ -2316,6 +2329,7 @@
             return true;
           });
 
+          fxSpawnQueue = [];
           fxParticles = fxParticles.filter(function (pt) {
             pt.age += dt;
             if (pt.age >= pt.life) {
@@ -2367,6 +2381,10 @@
             }
             return true;
           });
+          if (fxSpawnQueue.length) {
+            fxParticles = fxParticles.concat(fxSpawnQueue);
+          }
+          fxSpawnQueue = null;
 
           if (fxParticles.length || fxRings.length) {
             window.requestAnimationFrame(fxLoop);
