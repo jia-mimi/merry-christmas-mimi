@@ -282,7 +282,15 @@
         mask-image: radial-gradient(ellipse 72% 62% at 56% 50%, #000 20%, transparent 82%);
       }
 
-      .aurora-svg {
+      #aurora-canvas {
+        position: fixed;
+        left: 0; top: 0;
+        width: 100%; height: 58%;
+        z-index: 0;
+        pointer-events: none;
+      }
+      .aurora-svg { display: none; }
+      .aurora-svg-x {
         position: fixed;
         left: 0; top: 0;
         width: 100%; height: 56%;
@@ -657,11 +665,23 @@
         position: absolute;
         top: 50%;
         width: 200px;
-        height: 18px;
+        height: 3px;
         border-radius: 999px;
         transform: translateY(-50%);
-        filter: blur(0.6px) drop-shadow(0 0 7px rgba(205, 185, 255, 0.5));
+        filter: drop-shadow(0 0 6px rgba(205, 185, 255, 0.65));
       }
+      .meteor-tail::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        width: 7px; height: 7px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #ffffff 0 28%, rgba(235,228,255,0.75) 52%, transparent 74%);
+        box-shadow: 0 0 14px 5px rgba(215,200,255,0.55);
+        transform: translateY(-50%);
+      }
+      .meteor-drag.from-left .meteor-tail::before { right: -2px; }
+      .meteor-drag.from-right .meteor-tail::before { left: -2px; }
       .meteor-tail::after {
         /* scattered light dust drifting off the tail */
         content: "";
@@ -1533,6 +1553,7 @@
     <div class="nebula" aria-hidden="true"></div>
     <div class="milkyway" aria-hidden="true"></div>
     <div class="nebula-texture" aria-hidden="true"></div>
+    <canvas id="aurora-canvas" aria-hidden="true"></canvas>
     <svg class="aurora-svg" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient id="ag1" x1="0" y1="1" x2="0" y2="0">
@@ -3931,6 +3952,58 @@
               }
             });
           });
+
+        /* 极光：Canvas 逐条竖线，S 形光带 */
+        (function () {
+          var cv = document.getElementById("aurora-canvas");
+          if (!cv) return;
+          var cx2 = cv.getContext("2d");
+          var W = 0, H = 0;
+          function sizeCv() {
+            var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            W = window.innerWidth; H = window.innerHeight * 0.58;
+            cv.width = W * dpr; cv.height = H * dpr;
+            cx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+          }
+          sizeCv();
+          window.addEventListener("resize", sizeCv, { passive: true });
+          var seeds = [];
+          for (var si = 0; si < 300; si++) seeds.push(Math.random());
+          var lastDraw = 0;
+          function drawAurora(now) {
+            requestAnimationFrame(drawAurora);
+            if (now - lastDraw < 33 || document.hidden) return;
+            lastDraw = now;
+            var t = now / 1000;
+            cx2.clearRect(0, 0, W, H);
+            cx2.globalCompositeOperation = "lighter";
+            for (var band = 0; band < 2; band++) {
+              var baseY = H * (band === 0 ? 0.78 : 0.58);
+              var amp = H * (band === 0 ? 0.13 : 0.1);
+              for (var i = 0; i < 150; i++) {
+                var x = (i / 149) * (W + 80) - 40;
+                var ph = i / 149;
+                var y = baseY + Math.sin(ph * 5.2 + t * 0.35 + band * 2.1) * amp
+                      + Math.sin(ph * 11 + t * 0.22) * amp * 0.35;
+                var hgt = 60 + seeds[band * 150 + i] * 140
+                        * (0.75 + 0.25 * Math.sin(t * 0.5 + i * 0.35));
+                var grad = cx2.createLinearGradient(x, y, x, y - hgt);
+                var a = band === 0 ? 0.5 : 0.36;
+                grad.addColorStop(0, "rgba(60,255,176," + a + ")");
+                grad.addColorStop(0.45, "rgba(58,168,255," + a * 0.55 + ")");
+                grad.addColorStop(1, "rgba(155,107,255,0)");
+                cx2.strokeStyle = grad;
+                cx2.lineWidth = 2.2;
+                cx2.beginPath();
+                cx2.moveTo(x, y);
+                cx2.lineTo(x + Math.sin(t * 0.4 + i * 0.2) * 6, y - hgt);
+                cx2.stroke();
+              }
+            }
+          }
+          if (!reduced) requestAnimationFrame(drawAurora);
+          else drawAurora(performance.now());
+        })();
 
         /* ---------------- the flow ---------------- */
         document
