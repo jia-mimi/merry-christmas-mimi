@@ -1680,6 +1680,8 @@
         var waveStart = -1;
         var starOrbit = null;
         var groundDust = null;
+        var galaxy = null;
+        var galaxyPulseAt = -1;
         var treeStar = null;
         var upperStar = null;
         var upperStarTarget = 0;
@@ -2297,6 +2299,63 @@
           groundDust.visible = false;
           scene.add(groundDust);
 
+          /* 树底巨大的倾斜旋涡星系：香槟金星核 + 三四条弯曲旋臂 */
+          var galCount = 7000;
+          var galPos = new Float32Array(galCount * 3);
+          var galCol = new Float32Array(galCount * 3);
+          var armPalette = [
+            [0.92, 0.94, 1.0],   // 银白
+            [0.78, 0.7, 1.0],    // 淡紫
+            [0.62, 0.9, 0.95],   // 冰青
+            [1.0, 0.88, 0.66]    // 香槟金
+          ];
+          for (var gai = 0; gai < galCount; gai++) {
+            var core = gai < 900; // 星核
+            var gr, gang2, gc2, gbright;
+            if (core) {
+              gr = Math.pow(rand(), 1.6) * 0.85;
+              gang2 = rand() * Math.PI * 2;
+              gc2 = [1.0, 0.87, 0.62];
+              gbright = 0.75 + rand() * 0.55;
+            } else {
+              var arm = gai % 4;
+              gr = 0.45 + Math.pow(rand(), 0.72) * 4.3;
+              // 旋臂弯曲：角度随半径扭转，带随机散布越外越散
+              gang2 = (arm / 4) * Math.PI * 2 + gr * 1.12 +
+                (rand() - 0.5) * (0.16 + gr * 0.13);
+              gc2 = armPalette[arm];
+              gbright = (0.28 + rand() * 0.72) * Math.max(0.12, 1 - gr / 5.6);
+            }
+            galPos[gai * 3] = Math.cos(gang2) * gr;
+            galPos[gai * 3 + 1] = (rand() - 0.5) * (core ? 0.16 : 0.1 + gr * 0.035);
+            galPos[gai * 3 + 2] = Math.sin(gang2) * gr;
+            galCol[gai * 3] = gc2[0] * gbright;
+            galCol[gai * 3 + 1] = gc2[1] * gbright;
+            galCol[gai * 3 + 2] = gc2[2] * gbright;
+          }
+          var galGeo = new THREE.BufferGeometry();
+          galGeo.setAttribute("position", new THREE.BufferAttribute(galPos, 3));
+          galGeo.setAttribute("color", new THREE.BufferAttribute(galCol, 3));
+          galaxy = new THREE.Points(
+            galGeo,
+            new THREE.PointsMaterial({
+              size: 0.055,
+              vertexColors: true,
+              map: glowTexture("rgba(255,248,235,1)", "rgba(210,200,255,0.28)"),
+              transparent: true,
+              opacity: 0.85,
+              depthWrite: false,
+              blending: THREE.AdditiveBlending
+            })
+          );
+          galaxy.position.y = -2.62;
+          galaxy.scale.set(1, 1, 0.4); // 倾斜俯视的椭圆盘
+          galaxy.renderOrder = 1;
+          scene.add(galaxy);
+          window.__galaxyPulse = function () {
+            galaxyPulseAt = performance.now();
+          };
+
           var snowCount = 300;
           var snPos = new Float32Array(snowCount * 3);
           snowData = [];
@@ -2475,6 +2534,15 @@
               rotVel *= 0.94;
               if (!reduced && progress > 0.02) rotY += dt * 0.14;
               else if (!reduced) rotY += dt * 0.045;
+            }
+            if (galaxy) {
+              if (!reduced) galaxy.rotation.y += dt * 0.055;
+              var gk = galaxyPulseAt > 0
+                ? Math.min(1, (performance.now() - galaxyPulseAt) / 1600)
+                : 1;
+              var gScale = 1 + Math.sin(gk * Math.PI) * 0.22;
+              galaxy.scale.set(gScale, 1, 0.4 * gScale);
+              galaxy.material.opacity = 0.85 * Math.min(1, progress * 1.6);
             }
             treeGroup.rotation.y = rotY;
             treeGroup.rotation.x = tiltX;
@@ -2820,6 +2888,35 @@
               }
               return false;
             }
+            if (pt.type === "orbit" && pt.age > 0) {
+              var ok2 = Math.min(1, pt.age / pt.life);
+              var oAng = ok2 * Math.PI * 4; // 绕树两圈
+              var oRad = pt.rad * (1 - ok2 * 0.55);
+              var oFront = Math.cos(oAng) > 0;
+              pt.x = pt.cx + Math.sin(oAng) * oRad;
+              pt.y = pt.y0 + (pt.y1 - pt.y0) * ok2;
+              if (rand() < 0.8) {
+                fxAdd({
+                  type: "dot",
+                  x: pt.x + (rand() - 0.5) * 8,
+                  y: pt.y + (rand() - 0.5) * 8,
+                  vx: (rand() - 0.5) * 26, vy: -8 - rand() * 22,
+                  gravity: -6, drag: 0.96,
+                  size: 0.9 + rand() * 1.4,
+                  color: pt.color, age: 0, life: 0.9 + rand() * 0.7
+                });
+              }
+              fxCtx.save();
+              fxCtx.globalAlpha = (oFront ? 0.95 : 0.35) * Math.sin(Math.min(1, ok2 * 1.15) * Math.PI);
+              fxCtx.fillStyle = "rgba(255,244,220,1)";
+              fxCtx.shadowColor = "rgba(255,226,170,0.9)";
+              fxCtx.shadowBlur = 14;
+              fxCtx.beginPath();
+              fxCtx.arc(pt.x, pt.y, 3.2, 0, Math.PI * 2);
+              fxCtx.fill();
+              fxCtx.restore();
+              return true;
+            }
             if (pt.type === "streak" && pt.age > 0) {
               pt.vx += (pt.curve || 0) * dt;
               pt.vy += pt.gravity * dt;
@@ -3064,6 +3161,61 @@
           startFx();
         }
 
+        /* 两道流星相遇后约 7 秒「星河绽放」 */
+        var showRunning = false;
+        function starRiverShow() {
+          if (showRunning) return;
+          showRunning = true;
+          var w = stageEl.clientWidth || window.innerWidth;
+          var h = stageEl.clientHeight || window.innerHeight;
+          var cx = w / 2, cy = h * 0.135;
+          if (reduced) { showRunning = false; return; }
+          // 0-1s 蓄光：白金光核脉动（小环 + 少量收拢光尘）
+          fxRings.push({ x: cx, y: cy, age: 0, life: 1.0, maxR: 54 });
+          for (var i = 0; i < 42; i++) {
+            var a = rand() * Math.PI * 2, d = 46 + rand() * 70;
+            fxAdd({ type: "dot", x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d * 0.8,
+              vx: -Math.cos(a) * d * 1.5, vy: -Math.sin(a) * d * 1.2,
+              gravity: 0, drag: 0.9, size: 1 + rand() * 1.4,
+              color: "255,240,214", age: 0, life: 0.62 });
+          }
+          startFx();
+          // 1-2.5s 光核绽放
+          window.setTimeout(function () { burstAt(cx, cy); }, 1000);
+          // 2.5-4.5s 星光螺旋绕树两圈 + 树枝依次亮
+          window.setTimeout(function () {
+            fxAdd({ type: "orbit", cx: cx, y0: h * 0.76, y1: h * 0.2,
+              rad: Math.min(w * 0.3, 150), x: cx, y: h * 0.76,
+              color: "255,232,190", age: 0, life: 2.0 });
+            waveStart = performance.now();
+            startFx();
+          }, 2500);
+          // 4.5-6s 星系光环展开（树底星系脉冲 + 宽椭圆环）
+          window.setTimeout(function () {
+            if (window.__galaxyPulse) window.__galaxyPulse();
+            fxRings.push({ x: cx, y: h * 0.8, age: 0, life: 1.6, maxR: w * 0.48 });
+            fxRings.push({ x: cx, y: h * 0.8, age: -0.3, life: 1.8, maxR: w * 0.4 });
+            for (var gi2 = 0; gi2 < 70; gi2++) {
+              var ga = rand() * Math.PI * 2;
+              fxAdd({ type: "dot", x: cx, y: h * 0.8,
+                vx: Math.cos(ga) * (90 + rand() * 190),
+                vy: Math.sin(ga) * (26 + rand() * 44),
+                gravity: -4, drag: 0.94, size: 0.9 + rand() * 1.3,
+                color: FX_COLORS[Math.floor(rand() * FX_COLORS.length)],
+                age: -rand() * 0.25, life: 1.5 + rand() * 0.8 });
+            }
+            startFx();
+          }, 4500);
+          // 6-7s 树顶收尾：两颗星轻闪
+          window.setTimeout(function () {
+            if (window.__scatterStar) {
+              window.__scatterStar("tree");
+              window.__scatterStar("upper");
+            }
+            showRunning = false;
+          }, 6200);
+        }
+
         function trailParticle(x, y) {
           if (reduced || !fxCtx) return;
           for (var i = 0; i < 2; i++) {
@@ -3151,7 +3303,7 @@
           document.body.classList.add("envelope-ready");
           var meetW = stageEl.clientWidth || window.innerWidth;
           var meetH = stageEl.clientHeight || window.innerHeight;
-          burstAt(meetW / 2, meetH * 0.135);
+          starRiverShow();
           if (window.__setUpperStar) window.__setUpperStar(true);
           var ripple = document.getElementById("lake-ripple");
           if (ripple && !reduced) {
@@ -3170,11 +3322,11 @@
             reduced ? 60 : 340
           );
           window.setTimeout(function () {
-            launchFirework(0.13, 0.3, 0.85);
-          }, reduced ? 0 : 680);
+            launchFirework(0.13, 0.3, 0.7);
+          }, reduced ? 0 : 5200);
           window.setTimeout(function () {
-            launchFirework(0.87, 0.26, 1);
-          }, reduced ? 0 : 1520);
+            launchFirework(0.87, 0.26, 0.8);
+          }, reduced ? 0 : 5800);
           meetGlow.classList.remove("play");
           void meetGlow.offsetWidth;
           meetGlow.classList.add("play");
@@ -3183,9 +3335,12 @@
           envelopeBtn.hidden = false;
           if (audioCtx && soundOn) {
             var t0 = audioCtx.currentTime + 0.03;
-            toneNote(1318.5, t0, 0.09, 2.2);
-            toneNote(1567.98, t0 + 0.16, 0.08, 2.4);
-            toneNote(2093, t0 + 0.34, 0.06, 2.8);
+            toneNote(392, t0, 0.07, 2.6);
+            toneNote(659.25, t0 + 0.9, 0.06, 2.2);
+            toneNote(880, t0 + 1.5, 0.06, 2.2);
+            toneNote(1318.5, t0 + 2.4, 0.055, 2.4);
+            toneNote(1760, t0 + 4.4, 0.05, 2.6);
+            toneNote(2093, t0 + 6.0, 0.045, 3.0);
           }
         }
 
@@ -3331,6 +3486,7 @@
             }
             var r = stageEl.getBoundingClientRect();
             meteorShower(r.width / 2, r.height * 0.195);
+            if (window.__galaxyPulse) window.__galaxyPulse();
           });
 
         document
@@ -3342,6 +3498,7 @@
             }
             var r2 = stageEl.getBoundingClientRect();
             meteorShower(r2.width / 2, r2.height * 0.135);
+            if (window.__galaxyPulse) window.__galaxyPulse();
           });
 
         /* ---------------- three hidden stars ---------------- */
