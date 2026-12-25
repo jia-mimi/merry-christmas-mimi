@@ -282,7 +282,15 @@
         mask-image: radial-gradient(ellipse 72% 62% at 56% 50%, #000 20%, transparent 82%);
       }
 
-      #aurora-canvas {
+      #aurora-gl {
+        position: fixed;
+        left: 0; top: 0;
+        width: 100%; height: 62%;
+        z-index: 0;
+        pointer-events: none;
+      }
+      #aurora-canvas { display: none; }
+      #aurora-canvas-x {
         position: fixed;
         left: 0; top: 0;
         width: 100%; height: 58%;
@@ -304,6 +312,21 @@
       @keyframes aurora-wave {
         from { transform: translateX(-2.2%) translateY(0) skewX(-2deg); opacity: 0.82; }
         to { transform: translateX(2.2%) translateY(1.6%) skewX(2.5deg); opacity: 1; }
+      }
+
+      .aurora-reflect {
+        position: fixed;
+        left: 0; right: 0; bottom: 0;
+        height: 22%;
+        z-index: 0;
+        pointer-events: none;
+        mix-blend-mode: screen;
+        opacity: 0.35;
+        background:
+          radial-gradient(ellipse 55% 90% at 16% 110%, rgba(79,214,168,0.28), transparent 70%),
+          radial-gradient(ellipse 55% 90% at 86% 110%, rgba(196,107,214,0.24), transparent 70%),
+          radial-gradient(ellipse 40% 80% at 70% 115%, rgba(58,143,224,0.2), transparent 72%);
+        filter: blur(14px);
       }
 
       .vignette {
@@ -1553,7 +1576,7 @@
     <div class="nebula" aria-hidden="true"></div>
     <div class="milkyway" aria-hidden="true"></div>
     <div class="nebula-texture" aria-hidden="true"></div>
-    <canvas id="aurora-canvas" aria-hidden="true"></canvas>
+    <canvas id="aurora-gl" aria-hidden="true"></canvas>
     <svg class="aurora-svg" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient id="ag1" x1="0" y1="1" x2="0" y2="0">
@@ -1591,6 +1614,7 @@
       <div class="curtain left"></div>
       <div class="curtain right"></div>
     </div>
+    <div class="aurora-reflect" aria-hidden="true"></div>
     <div class="mountains" aria-hidden="true">
       <svg viewBox="0 0 100 30" preserveAspectRatio="none">
         <path
@@ -3955,7 +3979,7 @@
 
         /* 极光：Canvas 逐条竖线，S 形光带 */
         (function () {
-          var cv = document.getElementById("aurora-canvas");
+          var cv = document.getElementById("aurora-canvas-none");
           if (!cv) return;
           var cx2 = cv.getContext("2d");
           var W = 0, H = 0;
@@ -4003,6 +4027,89 @@
           }
           if (!reduced) requestAnimationFrame(drawAurora);
           else drawAurora(performance.now());
+        })();
+
+
+        /* 极光丝带：WebGL 片元着色器 */
+        (function () {
+          var glc = document.getElementById("aurora-gl");
+          if (!glc) return;
+          var gl = glc.getContext("webgl", { alpha: true, antialias: false });
+          if (!gl) return;
+          var vs = "attribute vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }";
+          var fs = [
+            "precision mediump float;",
+            "uniform vec2 uRes; uniform float uT;",
+            "float hash(vec2 q){ return fract(sin(dot(q, vec2(127.1,311.7)))*43758.5453); }",
+            "float noise(vec2 q){ vec2 i=floor(q), f=fract(q); f=f*f*(3.-2.*f);",
+            " return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }",
+            "float fbm(vec2 q){ float v=0., a=0.5; for(int i=0;i<4;i++){ v+=a*noise(q); q*=2.03; a*=0.5; } return v; }",
+            "vec3 ribbon(vec2 uv, float side, vec3 cA, vec3 cB, float seed){",
+            " float x = side < 0.5 ? uv.x : 1.0 - uv.x;",
+            " float fade = smoothstep(0.62, 0.08, x);",
+            " vec3 col = vec3(0.);",
+            " for(int i=0;i<4;i++){",
+            "  float fi = float(i);",
+            "  float curve = 0.72 - fi*0.11 + sin(x*4.2 + uT*0.16 + seed + fi*1.7)*0.07",
+            "              + (fbm(vec2(x*3.0 + seed, uT*0.05 + fi)) - 0.5) * 0.22;",
+            "  float d = uv.y - curve;",
+            "  float band = exp(-abs(d) * (d > 0.0 ? 7.0 : 3.2));",
+            "  float rays = 0.82 + 0.18 * sin((x*90.0 + d*36.0) + fbm(uv*6.0 + uT*0.04)*9.0);",
+            "  vec3 c = mix(cA, cB, clamp(fi/3.0 + d*1.4, 0.0, 1.0));",
+            "  col += c * band * rays * (0.34 - fi*0.055);",
+            " }",
+            " return col * fade;",
+            "}",
+            "void main(){",
+            " vec2 uv = gl_FragCoord.xy / uRes;",
+            " uv.y = 1.0 - uv.y;",
+            " vec3 col = vec3(0.);",
+            " col += ribbon(uv, 0.0, vec3(0.31,0.84,0.66), vec3(0.48,0.36,0.84), 1.7);",
+            " col += ribbon(uv, 1.0, vec3(0.77,0.42,0.84), vec3(0.23,0.56,0.88), 5.3);",
+            " col += ribbon(uv, 1.0, vec3(0.31,0.84,0.66), vec3(0.48,0.36,0.84), 9.1) * 0.55;",
+            " float topFade = smoothstep(1.02, 0.72, uv.y);",
+            " gl_FragColor = vec4(col * topFade, 1.0);",
+            "}"
+          ].join("\n");
+          function sh(type, src) {
+            var o = gl.createShader(type);
+            gl.shaderSource(o, src); gl.compileShader(o);
+            return o;
+          }
+          var prog = gl.createProgram();
+          gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs));
+          gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs));
+          gl.linkProgram(prog);
+          gl.useProgram(prog);
+          var buf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+          var loc = gl.getAttribLocation(prog, "p");
+          gl.enableVertexAttribArray(loc);
+          gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+          var uRes = gl.getUniformLocation(prog, "uRes");
+          var uT = gl.getUniformLocation(prog, "uT");
+          function sizeGl() {
+            var dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+            glc.width = window.innerWidth * dpr;
+            glc.height = window.innerHeight * 0.62 * dpr;
+            gl.viewport(0, 0, glc.width, glc.height);
+          }
+          sizeGl();
+          window.addEventListener("resize", sizeGl, { passive: true });
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.ONE, gl.ONE);
+          var lastG = 0;
+          function drawGl(now) {
+            requestAnimationFrame(drawGl);
+            if (now - lastG < 33 || document.hidden) return;
+            lastG = now;
+            gl.uniform2f(uRes, glc.width, glc.height);
+            gl.uniform1f(uT, now / 1000);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+          }
+          if (!reduced) requestAnimationFrame(drawGl);
+          else { gl.uniform2f(uRes, glc.width, glc.height); gl.uniform1f(uT, 12); gl.drawArrays(gl.TRIANGLES, 0, 3); }
         })();
 
         /* ---------------- the flow ---------------- */
