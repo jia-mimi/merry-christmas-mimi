@@ -3447,6 +3447,10 @@
             }, 2100);
             // 5. 极光细流星雨收尾
             document.body.classList.add("aurora-stir");
+            if (audioCtx && soundOn) {
+              toneNote(2637, audioCtx.currentTime + 0.32, 0.075, 2.0);
+              toneNote(2349.3, audioCtx.currentTime + 0.5, 0.06, 1.9);
+            }
             var rainNotes2 = [2349.3, 2093, 2637, 1864.7, 2349.3, 2093, 1567.98, 2093];
             for (var ri = 0; ri < 16; ri++) {
               (function (idx) {
