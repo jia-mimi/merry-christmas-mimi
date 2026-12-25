@@ -2084,7 +2084,7 @@
             var ix = a0[0] * u + a1[0] * v;
             var iy = a0[1] * u + a1[1] * v;
             var distC = Math.sqrt(ix * ix + iy * iy) / radius;
-            if (rand() < distC * 0.85) {
+            if (rand() < 0.35 + distC * 0.6) {
               pushPt(ix, iy, false);
               placed++;
             }
@@ -2126,8 +2126,8 @@
           var halo = new THREE.Sprite(
             new THREE.SpriteMaterial({
               map: glowTexture(
-                "rgba(255,242,214,0.5)",
-                "rgba(210,190,255,0.14)"
+                "rgba(255,196,96,0.55)",
+                "rgba(255,170,60,0.12)"
               ),
               transparent: true,
               opacity: 0.3 * brightness,
