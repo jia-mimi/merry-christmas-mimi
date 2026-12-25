@@ -945,6 +945,67 @@
         color: rgba(232, 205, 240, 0.42);
       }
 
+      .signature {
+        position: fixed;
+        z-index: 5;
+        left: 18px;
+        top: max(20px, env(safe-area-inset-top, 0px));
+        pointer-events: none;
+        color: #fff3d9;
+        text-shadow: 0 0 12px rgba(255, 226, 170, 0.35);
+        opacity: 0;
+        -webkit-mask-image: linear-gradient(105deg, #000 0%, transparent 0%);
+        mask-image: linear-gradient(105deg, #000 0%, transparent 0%);
+        transition: opacity 1.6s ease;
+      }
+      body.lit .signature {
+        opacity: 1;
+        animation: sig-reveal 2.5s ease 3s both, sig-sheen 12s ease-in-out 6s infinite;
+      }
+      body.letter-open .signature { opacity: 0; }
+      @keyframes sig-reveal {
+        from { -webkit-mask-image: linear-gradient(105deg, #000 -20%, transparent 0%); mask-image: linear-gradient(105deg, #000 -20%, transparent 0%); }
+        to { -webkit-mask-image: linear-gradient(105deg, #000 120%, transparent 140%); mask-image: linear-gradient(105deg, #000 120%, transparent 140%); }
+      }
+      @keyframes sig-sheen {
+        0%, 88% { filter: brightness(1); }
+        94% { filter: brightness(1.45); }
+        100% { filter: brightness(1); }
+      }
+      .signature .sig-cn {
+        font-family: "Noto Serif SC", "Songti SC", serif;
+        font-weight: 300;
+        font-size: 15px;
+        letter-spacing: 0.2em;
+        opacity: 0.5;
+      }
+      .signature .sig-en {
+        font-family: "Great Vibes", cursive;
+        font-size: 17px;
+        margin-left: 14px;
+        margin-top: 2px;
+        opacity: 0.4;
+      }
+      .sig-meteor {
+        position: fixed;
+        z-index: 5;
+        left: 8px;
+        top: max(16px, env(safe-area-inset-top, 0px));
+        width: 64px; height: 2px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, transparent, rgba(255,240,210,0.9));
+        transform: rotate(14deg);
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.lit .sig-meteor { animation: sig-fly 2.5s ease 3s both; }
+      @keyframes sig-fly {
+        0% { opacity: 0; transform: translate(0,0) rotate(14deg); }
+        12% { opacity: 1; }
+        88% { opacity: 1; }
+        100% { opacity: 0; transform: translate(150px, 38px) rotate(14deg); }
+      }
+
       /* ---------- opening card ---------- */
       .card {
         position: absolute;
@@ -1743,6 +1804,8 @@
     </button>
     <p class="star-toast" id="star-toast" aria-live="polite"></p>
 
+        <div class="signature" aria-hidden="true"><div class="sig-cn">诞愿是你</div><div class="sig-en">——your ardent one</div></div>
+        <div class="sig-meteor" aria-hidden="true"></div>
         <p class="date-mark" aria-hidden="true">12 · 25</p>
 
         <div class="card" id="card">
