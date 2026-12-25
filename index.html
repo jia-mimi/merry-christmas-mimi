@@ -877,6 +877,18 @@
 
       .start-btn,
       .sound-btn,
+      .show-replay {
+        margin-top: 10px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(216, 196, 255, 0.35);
+        background: rgba(24, 18, 48, 0.45);
+        color: rgba(232, 224, 255, 0.85);
+        font-size: 12.5px;
+        letter-spacing: 0.14em;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
       .envelope-btn,
       .replay-btn {
         font-family:
@@ -1579,6 +1591,9 @@
             </svg>
             树下有一封信，点开看看
           </button>
+          <button class="show-replay" id="show-replay" type="button" hidden>
+            再看一次
+          </button>
         </div>
       </section>
 
@@ -1682,6 +1697,8 @@
         var starOrbit = null;
         var groundDust = null;
         var galaxy = null;
+        var branchSnow = null;
+        var branchSnowTarget = 0;
         var galaxyPulseAt = -1;
         var treeStar = null;
         var upperStar = null;
@@ -2357,6 +2374,30 @@
             galaxyPulseAt = performance.now();
           };
 
+          /* 枝条积雪：表演后停留在树枝上，不消失 */
+          var bsCount = 1100;
+          var bsPos = new Float32Array(bsCount * 3);
+          for (var bsi = 0; bsi < bsCount; bsi++) {
+            var bLayer = Math.pow(rand(), 0.8);
+            var bY = -2.15 + bLayer * 4.35;
+            var bRad = (1 - bLayer) * 1.85 + 0.12;
+            var bAng = rand() * Math.PI * 2;
+            var bR = bRad * (0.82 + rand() * 0.3);
+            bsPos[bsi * 3] = Math.cos(bAng) * bR;
+            bsPos[bsi * 3 + 1] = bY + (rand() - 0.5) * 0.12;
+            bsPos[bsi * 3 + 2] = Math.sin(bAng) * bR;
+          }
+          var bsGeo = new THREE.BufferGeometry();
+          bsGeo.setAttribute("position", new THREE.BufferAttribute(bsPos, 3));
+          branchSnow = new THREE.Points(bsGeo, new THREE.PointsMaterial({
+            size: 0.075, color: 0xf4f9ff,
+            map: glowTexture("rgba(255,255,255,1)", "rgba(220,238,255,0.35)"),
+            transparent: true, opacity: 0, depthWrite: false
+          }));
+          branchSnow.renderOrder = 3;
+          treeGroup.add(branchSnow);
+          window.__snowOnBranches = function () { branchSnowTarget = 0.82; };
+
           var snowCount = 300;
           var snPos = new Float32Array(snowCount * 3);
           snowData = [];
@@ -2544,6 +2585,10 @@
               var gScale = 1.18 + Math.sin(gk * Math.PI) * 0.22;
               galaxy.scale.set(gScale, 1, 0.4 * gScale);
               galaxy.material.opacity = 1.0 * Math.min(1, progress * 1.6);
+            }
+            if (branchSnow) {
+              branchSnow.material.opacity +=
+                (branchSnowTarget - branchSnow.material.opacity) * Math.min(1, dt * 0.55);
             }
             treeGroup.rotation.y = rotY;
             treeGroup.rotation.x = tiltX;
@@ -3196,14 +3241,38 @@
           startFx();
           // 1-2.5s 光核绽放
           window.setTimeout(function () { burstAt(cx, cy); }, 1000);
-          // 2.5-4.5s 星光螺旋绕树两圈 + 树枝依次亮
+          // 1.8-5s 极光边缘滑落流星雨（纵深错开）
+          document.body.classList.add("aurora-stir");
+          var rainNotes = [2349.3, 2093, 1864.7, 1567.98, 2093, 2349.3];
+          for (var ri = 0; ri < 26; ri++) {
+            (function (idx) {
+              window.setTimeout(function () {
+                var depth = rand();
+                fxAdd({ type: "streak",
+                  x: w * (0.06 + rand() * 0.88), y: h * (0.03 + rand() * 0.14),
+                  vx: (rand() - 0.5) * 130 - 26,
+                  vy: 210 + depth * 260,
+                  curve: (rand() - 0.5) * 90,
+                  gravity: 60, drag: 0.998,
+                  size: 0.9 + depth * 1.5,
+                  color: FX_COLORS[Math.floor(rand() * FX_COLORS.length)],
+                  age: 0, life: 1.15 + rand() * 0.7, trail: [] });
+                if (idx % 5 === 0 && audioCtx && soundOn) {
+                  toneNote(rainNotes[(idx / 5) | 0] || 2093,
+                    audioCtx.currentTime + 0.01, 0.032, 1.7);
+                }
+                startFx();
+              }, idx * 135 + rand() * 90);
+            })(ri);
+          }
           window.setTimeout(function () {
-            fxAdd({ type: "orbit", cx: cx, y0: h * 0.76, y1: h * 0.2,
-              rad: Math.min(w * 0.3, 150), x: cx, y: h * 0.76,
-              color: "255,232,190", age: 0, life: 2.0 });
+            document.body.classList.remove("aurora-stir");
+          }, 5400);
+          // 3.2s 起树枝逐层落雪并停留
+          window.setTimeout(function () {
+            if (window.__snowOnBranches) window.__snowOnBranches();
             waveStart = performance.now();
-            startFx();
-          }, 2500);
+          }, 3200);
           // 4.5-6s 星系光环展开（树底星系脉冲 + 宽椭圆环）
           window.setTimeout(function () {
             if (window.__galaxyPulse) window.__galaxyPulse();
@@ -3227,7 +3296,7 @@
                 age: -rand() * 0.25, life: 1.5 + rand() * 0.8 });
             }
             startFx();
-          }, 4500);
+          }, 6400);
           // 6-7s 树顶收尾：两颗星轻闪
           window.setTimeout(function () {
             if (window.__scatterStar) {
@@ -3235,7 +3304,9 @@
               window.__scatterStar("upper");
             }
             showRunning = false;
-          }, 6200);
+            var srBtn = document.getElementById("show-replay");
+            if (srBtn) srBtn.hidden = false;
+          }, 8300);
         }
 
         function trailParticle(x, y) {
@@ -3521,6 +3592,12 @@
             var r2 = stageEl.getBoundingClientRect();
             meteorShower(r2.width / 2, r2.height * 0.135);
             if (window.__galaxyPulse) window.__galaxyPulse();
+          });
+
+        document
+          .getElementById("show-replay")
+          .addEventListener("click", function () {
+            starRiverShow();
           });
 
         /* ---------------- three hidden stars ---------------- */
