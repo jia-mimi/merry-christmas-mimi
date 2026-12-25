@@ -2255,7 +2255,7 @@
           treeGroup.add(groundGlow);
 
           /* full-screen cosmic particle field, like a sea of stardust */
-          var starCount = 4200;
+          var starCount = 2600;
           var sPos = new Float32Array(starCount * 3);
           var sCol = new Float32Array(starCount * 3);
           var starPalette = [
@@ -2376,7 +2376,7 @@
           scene.add(groundDust);
 
           /* 树底巨大的倾斜旋涡星系：香槟金星核 + 三四条弯曲旋臂 */
-          var galCount = 7000;
+          var galCount = 4200;
           var galPos = new Float32Array(galCount * 3);
           var galCol = new Float32Array(galCount * 3);
           var armPalette = [
@@ -2433,7 +2433,7 @@
           };
 
           /* 枝条积雪：表演后停留在树枝上，不消失 */
-          var bsCount = 1100;
+          var bsCount = 750;
           var bsPos = new Float32Array(bsCount * 3);
           for (var bsi = 0; bsi < bsCount; bsi++) {
             var bLayer = Math.pow(rand(), 0.8);
@@ -2457,7 +2457,7 @@
           window.__snowOnBranches = function () { branchSnowTarget = 0.82; };
 
           /* 螺旋光圈绕树，白点带头 */
-          var spCount = 760;
+          var spCount = 520;
           var spPos = new Float32Array(spCount * 3);
           for (var spi = 0; spi < spCount; spi++) {
             var spT = spi / spCount;
