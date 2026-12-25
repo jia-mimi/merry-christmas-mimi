@@ -3447,6 +3447,7 @@
             }, 2100);
             // 5. 极光细流星雨收尾
             document.body.classList.add("aurora-stir");
+            var rainNotes2 = [2349.3, 2093, 2637, 1864.7, 2349.3, 2093, 1567.98, 2093];
             for (var ri = 0; ri < 16; ri++) {
               (function (idx) {
                 window.setTimeout(function () {
@@ -3458,6 +3459,10 @@
                     size: 0.8 + depth * 1.3,
                     color: FX_COLORS[Math.floor(rand() * FX_COLORS.length)],
                     age: 0, life: 1.1 + rand() * 0.6, trail: [] });
+                  if (idx % 2 === 0 && audioCtx && soundOn) {
+                    toneNote(rainNotes2[(idx / 2) | 0] || 2093,
+                      audioCtx.currentTime + 0.01, 0.055, 1.8);
+                  }
                   startFx();
                 }, 500 + idx * 130 + rand() * 80);
               })(ri);
