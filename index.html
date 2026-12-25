@@ -896,7 +896,7 @@
       }
 
       #planet-ring {
-        position: absolute; left: 50%; top: 13.5%;
+        position: fixed; left: 50%; top: 13.5%;
         width: 150px; height: 44px;
         margin: -22px 0 0 -75px;
         border: 1.5px solid rgba(255, 214, 150, 0.0);
@@ -914,7 +914,7 @@
       }
       #planet-ring.faint { opacity: 0.45; }
       #show-dot {
-        position: absolute; left: 0; top: 0;
+        position: fixed; left: 0; top: 0;
         width: 12px; height: 12px; margin: -6px 0 0 -6px;
         border-radius: 50%;
         background: radial-gradient(circle, #ffffff 0%, rgba(255,246,224,0.9) 35%, rgba(255,240,210,0) 72%);
@@ -2106,7 +2106,7 @@
           var points = new THREE.Points(
             geo,
             new THREE.PointsMaterial({
-              size: radius * 0.17,
+              size: radius * 0.21,
               vertexColors: true,
               map: glowTexture(
                 "rgba(255,250,240,1)",
@@ -2183,8 +2183,8 @@
         }
 
         function buildStar() {
-          treeStar = buildParticleStar(0.44, 920, 560, 1.9);
-          treeStar.group.position.set(0, 2.82, 0);
+          treeStar = buildParticleStar(0.44, 920, 980, 1.9);
+          treeStar.group.position.set(0, 3.04, 0);
           return treeStar.group;
         }
 
@@ -2210,7 +2210,7 @@
           starMesh.scale.setScalar(0.001);
           treeGroup.add(starMesh);
 
-          upperStar = buildParticleStar(0.4, 900, 480, 1.5);
+          upperStar = buildParticleStar(0.4, 900, 820, 1.5);
           upperStar.group.position.set(0, 4.08, -0.4);
           upperStar.group.scale.setScalar(0.001);
           treeGroup.add(upperStar.group);
