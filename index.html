@@ -2319,12 +2319,12 @@
               gbright = 0.75 + rand() * 0.55;
             } else {
               var arm = gai % 4;
-              gr = 0.45 + Math.pow(rand(), 0.72) * 4.3;
+              gr = 0.45 + Math.pow(rand(), 0.72) * 6.4;
               // 旋臂弯曲：角度随半径扭转，带随机散布越外越散
               gang2 = (arm / 4) * Math.PI * 2 + gr * 1.12 +
-                (rand() - 0.5) * (0.16 + gr * 0.13);
+                (rand() - 0.5) * (0.1 + gr * 0.07);
               gc2 = armPalette[arm];
-              gbright = (0.28 + rand() * 0.72) * Math.max(0.12, 1 - gr / 5.6);
+              gbright = (0.28 + rand() * 0.72) * Math.max(0.16, 1 - gr / 8.2);
             }
             galPos[gai * 3] = Math.cos(gang2) * gr;
             galPos[gai * 3 + 1] = (rand() - 0.5) * (core ? 0.16 : 0.1 + gr * 0.035);
@@ -2339,7 +2339,7 @@
           galaxy = new THREE.Points(
             galGeo,
             new THREE.PointsMaterial({
-              size: 0.055,
+              size: 0.075,
               vertexColors: true,
               map: glowTexture("rgba(255,248,235,1)", "rgba(210,200,255,0.28)"),
               transparent: true,
@@ -2348,7 +2348,7 @@
               blending: THREE.AdditiveBlending
             })
           );
-          galaxy.position.y = -2.62;
+          galaxy.position.y = -2.78;
           galaxy.scale.set(1, 1, 0.4); // 倾斜俯视的椭圆盘
           galaxy.renderOrder = 1;
           scene.add(galaxy);
