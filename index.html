@@ -2035,24 +2035,27 @@
           }
           var pts = [];
           var palette = [
-            [1, 1, 1],
-            [0.86, 0.82, 1],
-            [1, 0.88, 0.66],
-            [0.94, 0.9, 1]
+            [1, 0.8, 0.42],
+            [1, 0.86, 0.52],
+            [0.96, 0.72, 0.34],
+            [1, 0.9, 0.6]
           ];
+          var edgePalette = [1, 0.92, 0.58];
           function pushPt(x, y, edge) {
-            var c = palette[Math.floor(rand() * palette.length)];
-            var b = brightness * (edge ? 0.75 + rand() * 0.45 : 0.4 + rand() * 0.4);
+            var c = edge ? edgePalette : palette[Math.floor(rand() * palette.length)];
+            var b = brightness * (edge ? 0.95 + rand() * 0.35 : 0.42 + rand() * 0.38);
             var ang = Math.atan2(y, x) + Math.PI / 2;
             if (ang < 0) ang += Math.PI * 2;
+            var sectorIdx = Math.floor(ang / ((Math.PI * 2) / 5)) % 5;
+            var facet = sectorIdx % 2 === 0 ? 1 : 0.78;
             pts.push({
               x: x,
               y: y,
-              z: (rand() - 0.5) * radius * 0.16,
-              r: c[0] * b,
-              g: c[1] * b,
-              b: c[2] * b,
-              sector: Math.floor(ang / ((Math.PI * 2) / 5)) % 5,
+              z: (rand() - 0.5) * radius * 0.16 + (facet - 0.89) * radius * 0.35,
+              r: c[0] * b * facet,
+              g: c[1] * b * facet,
+              b: c[2] * b * facet,
+              sector: sectorIdx,
               phase: rand() * Math.PI * 2
             });
           }
@@ -2169,7 +2172,8 @@
             var d = Math.sqrt(pt.x * pt.x + pt.y * pt.y) || 0.001;
             pos[i * 3] = pt.x + floatX + (pt.x / d) * scatter * (0.4 + d / star.radius);
             pos[i * 3 + 1] = pt.y + floatY + (pt.y / d) * scatter * (0.4 + d / star.radius);
-            var boost = pt.sector === litSector ? 1.9 : 1;
+            var sweep = reducedMotion ? 0 : Math.max(0, Math.sin(Math.atan2(pt.y, pt.x) - t * 0.9)) ;
+            var boost = (pt.sector === litSector ? 1.7 : 1) * (1 + sweep * sweep * 0.35);
             col[i * 3] = Math.min(1.25, pt.r * boost);
             col[i * 3 + 1] = Math.min(1.25, pt.g * boost);
             col[i * 3 + 2] = Math.min(1.25, pt.b * boost);
@@ -2179,7 +2183,7 @@
         }
 
         function buildStar() {
-          treeStar = buildParticleStar(0.38, 920, 240, 1.75);
+          treeStar = buildParticleStar(0.44, 920, 240, 1.9);
           treeStar.group.position.set(0, 2.82, 0);
           return treeStar.group;
         }
