@@ -532,7 +532,7 @@
         position: absolute;
         inset: 0;
         z-index: 0;
-        touch-action: none;
+        touch-action: pan-y;
         cursor: grab;
         pointer-events: auto;
       }
@@ -2543,8 +2543,14 @@
 
           var lastBrushX = -999;
           var lastBrushY = -999;
+          var holderRect = null;
+          function refreshRect() {
+            holderRect = holder.getBoundingClientRect();
+          }
+          window.addEventListener("resize", refreshRect, { passive: true });
+          window.addEventListener("scroll", refreshRect, { passive: true });
           function addBrushPoint(e) {
-            var rect = holder.getBoundingClientRect();
+            var rect = holderRect || holder.getBoundingClientRect();
             if (!rect.width || !rect.height) return;
             var nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
             var ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
@@ -2555,7 +2561,8 @@
             document.body.classList.add("brushed");
           }
           holder.addEventListener("pointerdown", function (e) {
-            var rect = holder.getBoundingClientRect();
+            refreshRect();
+            var rect = holderRect;
             var rx = rect.width ? (e.clientX - rect.left) / rect.width : 0;
             var ry = rect.height ? (e.clientY - rect.top) / rect.height : 0;
             var onTree =
@@ -2573,7 +2580,7 @@
           });
           var stirTimer = 0;
           function stirAurora(e) {
-            var rect = holder.getBoundingClientRect();
+            var rect = holderRect || holder.getBoundingClientRect();
             if (!rect.height) return;
             var ry = (e.clientY - rect.top) / rect.height;
             if (ry > 0.44) return;
@@ -2603,10 +2610,13 @@
             lastPointerY = e.clientY;
             if (Math.abs(dx) > 2) document.body.classList.add("dragged");
             rotY += dx * 0.008;
-            rotVel = dx * 0.008;
+            var instVel = Math.max(-0.09, Math.min(0.09, dx * 0.008));
+            rotVel = rotVel * 0.55 + instVel * 0.45;
             tiltX = Math.max(-0.16, Math.min(0.3, tiltX + dy * 0.0016));
           });
+          var lastDragEndAt = 0;
           function endDrag() {
+            if (dragging) lastDragEndAt = performance.now();
             dragging = false;
             pointerMode = null;
           }
@@ -2614,6 +2624,7 @@
           window.addEventListener("pointercancel", endDrag);
 
           var clock = new THREE.Clock();
+          var fpsAcc = 0, fpsFrames = 0, qualityLevel = 0;
           var loopGen = 0;
           function frame(gen) {
             if (gen !== loopGen || !stageVisible) return;
@@ -2621,6 +2632,20 @@
               frame(gen);
             });
             var dt = Math.min(clock.getDelta(), 0.05);
+            fpsAcc += dt; fpsFrames++;
+            if (fpsAcc >= 2) {
+              var fps = fpsFrames / fpsAcc;
+              fpsAcc = 0; fpsFrames = 0;
+              if (fps < 42 && qualityLevel < 2) {
+                qualityLevel++;
+                if (qualityLevel === 1) {
+                  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+                } else {
+                  if (snow) snow.visible = false;
+                  if (typeof dustLayer !== "undefined" && dustLayer) dustLayer.visible = false;
+                }
+              }
+            }
             var t = clock.elapsedTime;
 
             if (progress < progressTarget) {
@@ -2661,10 +2686,13 @@
             if (groundGlowMat) groundGlowMat.opacity = 0;
 
             if (!dragging) {
-              rotY += rotVel;
-              rotVel *= 0.94;
-              if (!reduced && progress > 0.02) rotY += dt * 0.14;
-              else if (!reduced) rotY += dt * 0.045;
+              rotY += rotVel * Math.min(2, dt * 60);
+              rotVel *= Math.pow(0.93, dt * 60);
+              if (Math.abs(rotVel) < 0.0004) rotVel = 0;
+              var sinceDrag = performance.now() - lastDragEndAt;
+              if (!reduced && sinceDrag > 900 && Math.abs(rotVel) < 0.01) {
+                rotY += dt * (progress > 0.02 ? 0.14 : 0.045);
+              }
             }
             if (galaxy) {
               if (!reduced) galaxy.rotation.y += dt * 0.055;
