@@ -2276,6 +2276,25 @@
           points.renderOrder = 6;
           points.material.depthTest = false;
           var group = new THREE.Group();
+          // 实体立体金星：中心凸起的十切面
+          var mPos = [], mCol = [];
+          var bright = [1, 0.945, 0.757], mainC = [0.91, 0.725, 0.31], dark = [0.718, 0.51, 0.184];
+          for (var mi = 0; mi < 10; mi++) {
+            var v0 = verts[mi], v1 = verts[(mi + 1) % 10];
+            var fc = mi % 2 === 0 ? bright : dark;
+            var mc = mi % 2 === 0 ? mainC : dark;
+            mPos.push(0, 0, radius * 0.42, v0[0], v0[1], 0, v1[0], v1[1], 0);
+            mCol.push(bright[0], bright[1], bright[2],
+                      mc[0], mc[1], mc[2], fc[0] * 0.92, fc[1] * 0.92, fc[2] * 0.92);
+          }
+          var mGeo = new THREE.BufferGeometry();
+          mGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(mPos), 3));
+          mGeo.setAttribute("color", new THREE.BufferAttribute(new Float32Array(mCol), 3));
+          var solid = new THREE.Mesh(mGeo, new THREE.MeshBasicMaterial({
+            vertexColors: true, transparent: true, opacity: 0.96, side: THREE.DoubleSide
+          }));
+          solid.renderOrder = 5;
+          group.add(solid);
           group.add(points);
           var halo = new THREE.Sprite(
             new THREE.SpriteMaterial({
