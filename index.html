@@ -723,7 +723,7 @@
         animation: meteor-dust 2.6s ease-in-out infinite alternate;
       }
       @keyframes meteor-dust {
-        from { transform: translateY(-2px); opacity: 0.65; }
+        from { transform: translateY(-2px); opacity: 0.7; }
         to { transform: translateY(3px); opacity: 1; }
       }
 
@@ -948,7 +948,7 @@
       .signature {
         position: fixed;
         z-index: 5;
-        left: 16px;
+        left: 14px;
         top: calc(max(20px, env(safe-area-inset-top, 0px)) + 85px);
         pointer-events: none;
         color: #fff3d9;
@@ -958,7 +958,7 @@
         mask-image: linear-gradient(105deg, #000 0%, transparent 0%);
         transition: opacity 1.6s ease;
       }
-      .signature img { display: block; width: 180px; height: auto; }
+      .signature img { display: block; width: 140px; filter: drop-shadow(0 0 6px rgba(255,240,210,0.35)); height: auto; }
       body.lit .signature {
         opacity: 0.55;
         animation: sig-reveal 2.5s ease 3s both, sig-sheen 12s ease-in-out 6s infinite;
