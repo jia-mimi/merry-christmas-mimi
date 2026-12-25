@@ -1731,6 +1731,7 @@
         var branchSnow = null;
         var branchSnowTarget = 0;
         var spiralHead = null;
+        var spiralMerged = false;
         var galaxyPulseAt = -1;
         var treeStar = null;
         var upperStar = null;
@@ -2654,12 +2655,36 @@
                 (branchSnowTarget - branchSnow.material.opacity) * Math.min(1, dt * 0.55);
             }
             if (spiralHead) {
-              var hT = (now * 0.00007) % 1;
-              var hAng = hT * Math.PI * 2 * 3.2;
-              var hRad = (1 - hT) * 2.15 + 0.35;
-              spiralHead.position.set(
-                Math.cos(hAng) * hRad, -2.25 + hT * 4.85, Math.sin(hAng) * hRad);
-              spiralHead.material.opacity = 0.55 + progress * 0.4;
+              var hT = (now * 0.000062) % 1;
+              if (hT < 0.78) {
+                var cT = hT / 0.78;
+                var hAng = cT * Math.PI * 2 * 3.2;
+                var hRad = (1 - cT) * 2.15 + 0.35;
+                spiralHead.position.set(
+                  Math.cos(hAng) * hRad, -2.25 + cT * 4.85, Math.sin(hAng) * hRad);
+                spiralHead.material.opacity = 0.55 + progress * 0.4;
+                spiralHead.scale.set(0.55, 0.55, 1);
+                spiralMerged = false;
+              } else if (hT < 0.92) {
+                var mT = (hT - 0.78) / 0.14;
+                var mEase = mT * mT * (3 - 2 * mT);
+                var topY = upperStar ? upperStar.position.y : 4.08;
+                spiralHead.position.set(
+                  Math.cos(Math.PI * 2 * 3.2) * 0.35 * (1 - mEase),
+                  2.6 + (topY - 2.6) * mEase,
+                  Math.sin(Math.PI * 2 * 3.2) * 0.35 * (1 - mEase));
+                var mScale = 0.55 + mEase * 0.9;
+                spiralHead.scale.set(mScale, mScale, 1);
+                spiralHead.material.opacity = (0.55 + progress * 0.4) * (1 - mEase * 0.85);
+                if (mT > 0.85 && !spiralMerged) {
+                  spiralMerged = true;
+                  if (upperStar && upperStar.visible) {
+                    upperStar.userData.scatterAt = performance.now();
+                  }
+                }
+              } else {
+                spiralHead.material.opacity = 0;
+              }
             }
             treeGroup.rotation.y = rotY;
             treeGroup.rotation.x = tiltX;
