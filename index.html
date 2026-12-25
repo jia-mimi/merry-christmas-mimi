@@ -2553,7 +2553,7 @@
           scene.add(groundDust);
 
           /* 树底巨大的倾斜旋涡星系：香槟金星核 + 三四条弯曲旋臂 */
-          var galCount = 4200;
+          var galCount = 9000;
           var galPos = new Float32Array(galCount * 3);
           var galCol = new Float32Array(galCount * 3);
           var armPalette = [
@@ -2576,13 +2576,14 @@
               // 旋臂弯曲：角度随半径扭转，带随机散布越外越散
               gang2 = (arm / 3) * Math.PI * 2 + gr * 1.35 +
                 (rand() - 0.5) * (0.045 + gr * 0.034);
-              gc2 = rand() < 0.03 ? [1.0, 0.85, 0.55]
-                : (gr > 3.1 ? outerPalette : armPalette[arm]);
-              if (gr > 3.9 && rand() < 0.3) gc2 = [0.92, 0.62, 0.95];
+              gc2 = rand() < 0.035 ? [1.0, 0.55, 0.7]
+                : gr < 1.1 ? [1.0, 0.87, 0.62]
+                : gr < 3.0 ? [0.23, 0.66, 1.0]
+                : [0.78, 0.66, 1.0];
               gbright = (0.65 + rand() * 0.95) * Math.max(0.3, 1 - gr / 6.2);
             }
             galPos[gai * 3] = Math.cos(gang2) * gr;
-            galPos[gai * 3 + 1] = (rand() - 0.5) * (core ? 0.16 : 0.1 + gr * 0.035);
+            galPos[gai * 3 + 1] = (rand() - 0.5) * (core ? 0.3 : Math.max(0.04, 0.34 - gr * 0.055));
             galPos[gai * 3 + 2] = Math.sin(gang2) * gr;
             galCol[gai * 3] = gc2[0] * gbright;
             galCol[gai * 3 + 1] = gc2[1] * gbright;
