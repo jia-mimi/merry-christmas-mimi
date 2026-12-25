@@ -2888,6 +2888,20 @@
               }
               return false;
             }
+            if (pt.type === "ringdust" && pt.age > 0) {
+              var rk = Math.min(1, pt.age / pt.life);
+              var rRad = pt.r0 + (pt.r1 - pt.r0) * (1 - Math.pow(1 - rk, 2.2));
+              pt.x = pt.cx + Math.cos(pt.ang) * rRad;
+              pt.y = pt.cy + Math.sin(pt.ang) * rRad * pt.squash;
+              fxCtx.save();
+              fxCtx.globalAlpha = Math.sin(Math.min(1, rk * 1.2) * Math.PI) * 0.9;
+              fxCtx.fillStyle = "rgba(" + pt.color + ",1)";
+              fxCtx.beginPath();
+              fxCtx.arc(pt.x, pt.y, pt.size * (1 - rk * 0.4), 0, Math.PI * 2);
+              fxCtx.fill();
+              fxCtx.restore();
+              return true;
+            }
             if (pt.type === "orbit" && pt.age > 0) {
               var ok2 = Math.min(1, pt.age / pt.life);
               var oAng = ok2 * Math.PI * 4; // 绕树两圈
@@ -3193,6 +3207,15 @@
           window.setTimeout(function () {
             if (window.__galaxyPulse) window.__galaxyPulse();
 
+            for (var rd = 0; rd < 150; rd++) {
+              fxAdd({ type: "ringdust", cx: cx, cy: h * 0.8,
+                ang: (rd / 150) * Math.PI * 2 + (rand() - 0.5) * 0.05,
+                r0: 26 + rand() * 18, r1: w * (0.42 + rand() * 0.09),
+                squash: 0.3, x: cx, y: h * 0.8,
+                size: 1 + rand() * 1.5,
+                color: FX_COLORS[Math.floor(rand() * FX_COLORS.length)],
+                age: -rand() * 0.3, life: 1.9 + rand() * 0.6 });
+            }
             for (var gi2 = 0; gi2 < 70; gi2++) {
               var ga = rand() * Math.PI * 2;
               fxAdd({ type: "dot", x: cx, y: h * 0.8,
