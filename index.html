@@ -3830,6 +3830,11 @@
             return;
           envelopeOpening = true;
           phase = "letter";
+          window.setTimeout(function () {
+            fxParticles.length = 0;
+            fxRings.length = 0;
+            if (fxCtx) fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+          }, 1400);
           envelopeBtn.setAttribute("aria-expanded", "true");
           envelopeBtn.classList.add("opening");
           var btnRect = envelopeBtn.getBoundingClientRect();
