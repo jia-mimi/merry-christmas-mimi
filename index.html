@@ -898,6 +898,9 @@
       .start-btn,
       .sound-btn,
       .show-replay {
+        position: relative;
+        z-index: 30;
+        pointer-events: auto;
         margin-top: 10px;
         padding: 6px 14px;
         border-radius: 999px;
@@ -3693,6 +3696,7 @@
         document
           .getElementById("show-replay")
           .addEventListener("click", function () {
+            showRunning = false;
             starRiverShow();
           });
 
