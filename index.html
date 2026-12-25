@@ -383,8 +383,9 @@
 
       .lake-ripple {
         position: absolute;
+        z-index: 3;
         left: 50%;
-        top: 22%;
+        top: 10%;
         width: 30px;
         height: 10px;
         margin: -5px 0 0 -15px;
@@ -405,6 +406,7 @@
 
       .lake-firework-glow {
         position: absolute;
+        z-index: 3;
         right: 6%;
         top: 2%;
         width: 34%;
@@ -2245,13 +2247,13 @@
                 "rgba(255,205,140,0.3)"
               ),
               transparent: true,
-              opacity: 0.1,
+              opacity: 0.06,
               depthWrite: false,
               blending: THREE.AdditiveBlending
             })
           );
           groundDust.position.y = -3.02;
-          groundDust.scale.set(0.52, 1, 0.52);
+          groundDust.scale.set(0.42, 1, 0.42);
           scene.add(groundDust);
 
           var snowCount = 300;
