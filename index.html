@@ -3017,8 +3017,7 @@
 
         function burstAt(x, y) {
           if (reduced || !fxCtx) return;
-          fxRings.push({ x: x, y: y, age: 0, life: 1.5, maxR: 118 });
-          fxRings.push({ x: x, y: y, age: -0.18, life: 1.7, maxR: 168 });
+
           for (var i = 0; i < 128; i++) {
             var ang = rand() * Math.PI * 2;
             var layer = rand();
@@ -3171,7 +3170,7 @@
           var cx = w / 2, cy = h * 0.135;
           if (reduced) { showRunning = false; return; }
           // 0-1s 蓄光：白金光核脉动（小环 + 少量收拢光尘）
-          fxRings.push({ x: cx, y: cy, age: 0, life: 1.0, maxR: 54 });
+
           for (var i = 0; i < 42; i++) {
             var a = rand() * Math.PI * 2, d = 46 + rand() * 70;
             fxAdd({ type: "dot", x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d * 0.8,
@@ -3193,8 +3192,7 @@
           // 4.5-6s 星系光环展开（树底星系脉冲 + 宽椭圆环）
           window.setTimeout(function () {
             if (window.__galaxyPulse) window.__galaxyPulse();
-            fxRings.push({ x: cx, y: h * 0.8, age: 0, life: 1.6, maxR: w * 0.48 });
-            fxRings.push({ x: cx, y: h * 0.8, age: -0.3, life: 1.8, maxR: w * 0.4 });
+
             for (var gi2 = 0; gi2 < 70; gi2++) {
               var ga = rand() * Math.PI * 2;
               fxAdd({ type: "dot", x: cx, y: h * 0.8,
