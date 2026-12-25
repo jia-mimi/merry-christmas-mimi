@@ -2035,15 +2035,15 @@
           }
           var pts = [];
           var palette = [
-            [1, 0.8, 0.42],
-            [1, 0.86, 0.52],
-            [0.96, 0.72, 0.34],
-            [1, 0.9, 0.6]
+            [1, 0.66, 0.2],
+            [1, 0.72, 0.26],
+            [0.98, 0.6, 0.16],
+            [1, 0.78, 0.34]
           ];
-          var edgePalette = [1, 0.92, 0.58];
+          var edgePalette = [1, 0.8, 0.32];
           function pushPt(x, y, edge) {
             var c = edge ? edgePalette : palette[Math.floor(rand() * palette.length)];
-            var b = brightness * (edge ? 0.95 + rand() * 0.35 : 0.42 + rand() * 0.38);
+            var b = brightness * (edge ? 1.05 + rand() * 0.3 : 0.72 + rand() * 0.4);
             var ang = Math.atan2(y, x) + Math.PI / 2;
             if (ang < 0) ang += Math.PI * 2;
             var sectorIdx = Math.floor(ang / ((Math.PI * 2) / 5)) % 5;
@@ -2173,7 +2173,7 @@
             pos[i * 3] = pt.x + floatX + (pt.x / d) * scatter * (0.4 + d / star.radius);
             pos[i * 3 + 1] = pt.y + floatY + (pt.y / d) * scatter * (0.4 + d / star.radius);
             var sweep = reducedMotion ? 0 : Math.max(0, Math.sin(Math.atan2(pt.y, pt.x) - t * 0.9)) ;
-            var boost = (pt.sector === litSector ? 1.7 : 1) * (1 + sweep * sweep * 0.35);
+            var boost = (pt.sector === litSector ? 1.7 : 1) * (1 + sweep * sweep * 0.65);
             col[i * 3] = Math.min(1.25, pt.r * boost);
             col[i * 3 + 1] = Math.min(1.25, pt.g * boost);
             col[i * 3 + 2] = Math.min(1.25, pt.b * boost);
