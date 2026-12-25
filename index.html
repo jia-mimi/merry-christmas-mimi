@@ -72,7 +72,7 @@
             rgba(120, 84, 180, 0.14),
             transparent 68%
           ),
-          linear-gradient(180deg, #02040f 0%, #06101f 40%, #0a1830 72%, #040812 100%);
+          linear-gradient(180deg, #050816 0%, #040613 45%, #02030a 100%);
         padding-bottom: max(
           env(safe-area-inset-bottom, 0px),
           var(--bottom-padding, 0px)
@@ -138,7 +138,7 @@
         z-index: 0;
         pointer-events: none;
         overflow: hidden;
-        opacity: 0.55;
+        opacity: 0.8;
         mix-blend-mode: screen;
         transition: opacity 1.8s ease, filter 2.4s ease;
       }
@@ -149,23 +149,26 @@
         height: 62%;
         width: 160%;
         left: -30%;
-        filter: blur(18px);
+        filter: blur(7px);
         border-radius: 50%;
         will-change: transform, opacity;
         background:
           repeating-linear-gradient(
-            94deg,
-            rgba(170, 255, 225, 0) 0 5px,
-            rgba(190, 200, 255, 0.16) 8px,
-            rgba(160, 170, 250, 0.06) 12px,
-            rgba(170, 255, 225, 0) 20px
+            92deg,
+            rgba(60,255,176,0) 0 3px,
+            rgba(60,255,176,0.20) 5px,
+            rgba(58,168,255,0.12) 8px,
+            rgba(155,107,255,0.08) 11px,
+            rgba(60,255,176,0) 16px
           ),
-          radial-gradient(
-            ellipse 88% 62% at 50% 26%,
-            rgba(150, 170, 255, 0.34),
-            rgba(140, 150, 250, 0.26) 42%,
-            rgba(190, 150, 250, 0.2) 68%,
-            transparent 92%
+          linear-gradient(
+            180deg,
+            transparent 0%,
+            rgba(155,107,255,0.10) 30%,
+            rgba(58,168,255,0.20) 58%,
+            rgba(60,255,176,0.34) 82%,
+            rgba(190,255,225,0.42) 96%,
+            transparent 100%
           );
         -webkit-mask-image: linear-gradient(
           180deg, transparent, #000 12%, #000 72%, transparent 98%
@@ -255,7 +258,7 @@
         pointer-events: none;
         transform: rotate(-14deg);
         mix-blend-mode: screen;
-        opacity: 0.95;
+        opacity: 0.28;
         background:
           radial-gradient(ellipse 34% 46% at 74% 58%, rgba(255,226,196,0.5), rgba(220,190,220,0.22) 45%, transparent 72%),
           radial-gradient(ellipse 62% 34% at 52% 50%, rgba(210,205,240,0.34), rgba(160,165,220,0.16) 55%, transparent 78%),
