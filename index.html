@@ -178,14 +178,22 @@
       .aurora .curtain.pink {
         top: -22%; height: 36%; opacity: 0.5;
         background: radial-gradient(ellipse 90% 60% at 50% 30%, rgba(255,150,210,0.42), transparent 70%);
+        animation: aurora-hue 17s ease-in-out infinite alternate;
       }
       .aurora .curtain.green {
         top: -13%; height: 38%; opacity: 0.55;
         background: radial-gradient(ellipse 90% 60% at 50% 35%, rgba(110,255,190,0.36), transparent 70%);
+        animation: aurora-hue 23s ease-in-out infinite alternate-reverse;
       }
       .aurora .curtain.blue {
         top: -4%; height: 36%; opacity: 0.5;
         background: radial-gradient(ellipse 90% 60% at 50% 40%, rgba(110,180,255,0.38), transparent 70%);
+        animation: aurora-hue 29s ease-in-out infinite alternate;
+      }
+      @keyframes aurora-hue {
+        0% { filter: hue-rotate(0deg) blur(11px); }
+        50% { filter: hue-rotate(70deg) blur(11px); }
+        100% { filter: hue-rotate(-60deg) blur(11px); }
       }
       .aurora .curtain.left {
         top: -14%;
