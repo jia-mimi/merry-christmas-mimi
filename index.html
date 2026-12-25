@@ -1788,19 +1788,16 @@
             );
           }
 
-          for (var gd = 0; gd < 950; gd++) {
+          for (var gd = 0; gd < 320; gd++) {
             var gang2 = rand() * Math.PI * 2;
-            var ring = rand() < 0.42;
-            var grad = ring
-              ? 2.55 + (rand() - 0.5) * 0.34
-              : Math.pow(rand(), 0.6) * 3.5;
+            var grad = Math.pow(rand(), 0.6) * 2.1;
             pushParticle(
               Math.cos(gang2) * grad,
               -3.12 + rand() * 0.05,
               Math.sin(gang2) * grad,
-              ring ? [1.0, 0.62, 0.85] : pickColor(),
-              1.4 + rand() * 1.9,
-              ring ? 1.0 : 0.55
+              pickColor(),
+              1.2 + rand() * 1.5,
+              0.32
             );
           }
 
