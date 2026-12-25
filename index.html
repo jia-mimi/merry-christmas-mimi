@@ -3473,6 +3473,8 @@
             }
             window.setTimeout(function () {
               document.body.classList.remove("aurora-stir");
+              document.body.classList.add("envelope-ready");
+              envelopeBtn.hidden = false;
               showRunning = false;
               var srBtn = document.getElementById("show-replay");
               if (srBtn) srBtn.hidden = false;
@@ -3564,7 +3566,6 @@
           layoutMeteors();
           document.body.classList.remove("meteors-wait");
           document.body.classList.add("wish");
-          document.body.classList.add("envelope-ready");
           var meetW = stageEl.clientWidth || window.innerWidth;
           var meetH = stageEl.clientHeight || window.innerHeight;
           starRiverShow();
@@ -3596,7 +3597,6 @@
           meetGlow.classList.add("play");
           flare = 0.45;
           if (phase !== "letter") phase = "wish";
-          envelopeBtn.hidden = false;
           if (audioCtx && soundOn) {
             var t0 = audioCtx.currentTime + 0.03;
             toneNote(392, t0, 0.07, 2.6);
