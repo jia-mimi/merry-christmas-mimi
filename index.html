@@ -897,6 +897,32 @@
 
       .start-btn,
       .sound-btn,
+      #planet-ring {
+        position: fixed; left: 50%; top: 13.5%;
+        width: 150px; height: 44px;
+        margin: -22px 0 0 -75px;
+        border: 1.5px solid rgba(255, 214, 150, 0.0);
+        border-radius: 50%;
+        transform: rotate(-14deg) scale(0.3);
+        pointer-events: none; z-index: 6;
+        transition: transform 1.6s cubic-bezier(.2,.8,.25,1), border-color 1.6s ease, opacity 2s ease;
+        opacity: 0;
+        box-shadow: 0 0 18px rgba(255, 205, 130, 0.25), inset 0 0 12px rgba(255,205,130,0.15);
+      }
+      #planet-ring.on {
+        transform: rotate(-14deg) scale(1);
+        border-color: rgba(255, 214, 150, 0.75);
+        opacity: 1;
+      }
+      #planet-ring.faint { opacity: 0.45; }
+      #show-dot {
+        position: fixed; left: 0; top: 0;
+        width: 12px; height: 12px; margin: -6px 0 0 -6px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #ffffff 0%, rgba(255,246,224,0.9) 35%, rgba(255,240,210,0) 72%);
+        box-shadow: 0 0 22px 8px rgba(255, 240, 210, 0.55);
+        pointer-events: none; z-index: 7; opacity: 0;
+      }
       .show-replay {
         position: relative;
         z-index: 30;
@@ -1582,6 +1608,8 @@
             <span>轻点任意一道也可以</span>
           </p>
           <p class="wish-line" aria-live="polite">刚才那颗，你许愿了吗？</p>
+          <div id="planet-ring" aria-hidden="true"></div>
+          <div id="show-dot" aria-hidden="true"></div>
           <button
             class="envelope-btn"
             id="envelope-btn"
@@ -3316,88 +3344,129 @@
         function starRiverShow() {
           if (showRunning) return;
           showRunning = true;
+          fxParticles.length = 0;
+          fxRings.length = 0;
           var w = stageEl.clientWidth || window.innerWidth;
           var h = stageEl.clientHeight || window.innerHeight;
           var cx = w / 2, cy = h * 0.135;
+          var dot = document.getElementById("show-dot");
+          var ring = document.getElementById("planet-ring");
+          if (ring) { ring.className = ""; }
           if (reduced) { showRunning = false; return; }
-          // 0-1s 蓄光：白金光核脉动（小环 + 少量收拢光尘）
-
-          for (var i = 0; i < 42; i++) {
-            var a = rand() * Math.PI * 2, d = 46 + rand() * 70;
+          function setDot(x, y, op, scale) {
+            if (!dot) return;
+            dot.style.transform = "translate(" + x + "px," + y + "px) scale(" + (scale || 1) + ")";
+            dot.style.opacity = op;
+          }
+          // 1. 相遇散星尘，收拢成白点，停顿半秒
+          burstAt(cx, cy);
+          for (var i = 0; i < 46; i++) {
+            var a = rand() * Math.PI * 2, d = 40 + rand() * 80;
             fxAdd({ type: "dot", x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d * 0.8,
-              vx: -Math.cos(a) * d * 1.5, vy: -Math.sin(a) * d * 1.2,
+              vx: -Math.cos(a) * d * 1.6, vy: -Math.sin(a) * d * 1.3,
               gravity: 0, drag: 0.9, size: 1 + rand() * 1.4,
-              color: "255,240,214", age: 0, life: 0.62 });
+              color: "255,240,214", age: -0.35, life: 0.6 });
           }
           startFx();
-          // 1-2.5s 光核绽放
-          window.setTimeout(function () { burstAt(cx, cy); }, 1000);
-          // 1.8-5s 极光边缘滑落流星雨（纵深错开）
-          document.body.classList.add("aurora-stir");
-          var rainNotes = [2349.3, 2093, 1864.7, 1567.98, 2093, 2349.3];
-          for (var ri = 0; ri < 26; ri++) {
-            (function (idx) {
-              window.setTimeout(function () {
-                var depth = rand();
-                fxAdd({ type: "streak",
-                  x: w * (0.06 + rand() * 0.88), y: h * (0.03 + rand() * 0.14),
-                  vx: (rand() - 0.5) * 130 - 26,
-                  vy: 210 + depth * 260,
-                  curve: (rand() - 0.5) * 90,
-                  gravity: 60, drag: 0.998,
-                  size: 0.9 + depth * 1.5,
-                  color: FX_COLORS[Math.floor(rand() * FX_COLORS.length)],
-                  age: 0, life: 1.15 + rand() * 0.7, trail: [] });
-                if (idx % 5 === 0 && audioCtx && soundOn) {
-                  toneNote(rainNotes[(idx / 5) | 0] || 2093,
-                    audioCtx.currentTime + 0.01, 0.032, 1.7);
-                }
-                startFx();
-              }, idx * 135 + rand() * 90);
-            })(ri);
+          var t0 = performance.now();
+          function phase1(now) {
+            var t = (now - t0) / 1000;
+            if (t < 0.95) { setDot(cx, cy, Math.min(1, t / 0.6), 1 + Math.sin(t * 9) * 0.12); }
+            else if (t < 1.45) { setDot(cx, cy, 1, 1.15); }
+            else if (t < 2.1) {
+              var k = (t - 1.45) / 0.65, e = k * k;
+              setDot(cx, cy + (h * 0.79 - cy) * e, 1, 1);
+            } else { phase2(now); return; }
+            requestAnimationFrame(phase1);
           }
-          window.setTimeout(function () {
-            document.body.classList.remove("aurora-stir");
-          }, 5400);
-          // 3.2s 起树枝逐层落雪并停留
-          window.setTimeout(function () {
+          requestAnimationFrame(phase1);
+          // 2. 白点螺旋上升，银白光带绕树 2.5 圈
+          function phase2(start) {
             if (window.__snowOnBranches) window.__snowOnBranches();
             waveStart = performance.now();
-          }, 3200);
-          // 4.5-6s 星系光环展开（树底星系脉冲 + 宽椭圆环）
-          window.setTimeout(function () {
-            if (window.__galaxyPulse) window.__galaxyPulse();
-
-            for (var rd = 0; rd < 150; rd++) {
-              fxAdd({ type: "ringdust", cx: cx, cy: h * 0.8,
-                ang: (rd / 150) * Math.PI * 2 + (rand() - 0.5) * 0.05,
-                r0: 26 + rand() * 18, r1: w * (0.42 + rand() * 0.09),
-                squash: 0.3, x: cx, y: h * 0.8,
-                size: 1 + rand() * 1.5,
-                color: FX_COLORS[Math.floor(rand() * FX_COLORS.length)],
-                age: -rand() * 0.3, life: 1.9 + rand() * 0.6 });
+            function step(now) {
+              var t = (now - start) / 1000;
+              var dur = 2.9;
+              if (t >= dur) { phase3(now); return; }
+              var k = t / dur;
+              var ang = k * Math.PI * 2 * 2.5 + Math.PI / 2;
+              var rad = (1 - k) * Math.min(w * 0.34, 165) + 26;
+              var x = cx + Math.cos(ang) * rad;
+              var y = h * 0.79 - k * h * 0.6;
+              var front = Math.sin(ang) > 0;
+              setDot(x, y, front ? 1 : 0.35, 1);
+              fxAdd({ type: "dot", x: x, y: y,
+                vx: (rand() - 0.5) * 14, vy: 8 + rand() * 12,
+                gravity: 0, drag: 0.96,
+                size: (1 - k) * 2.4 + 0.9,
+                color: front ? "255,248,232" : "205,205,230",
+                age: 0, life: 0.85 });
+              if (((t * 60) | 0) % 9 === 0 && audioCtx && soundOn) {
+                toneNote(1567.98 * Math.pow(1.059, Math.floor(k * 7)),
+                  audioCtx.currentTime + 0.01, 0.026, 1.4);
+              }
+              startFx();
+              requestAnimationFrame(step);
             }
-            for (var gi2 = 0; gi2 < 70; gi2++) {
-              var ga = rand() * Math.PI * 2;
-              fxAdd({ type: "dot", x: cx, y: h * 0.8,
-                vx: Math.cos(ga) * (90 + rand() * 190),
-                vy: Math.sin(ga) * (26 + rand() * 44),
-                gravity: -4, drag: 0.94, size: 0.9 + rand() * 1.3,
-                color: FX_COLORS[Math.floor(rand() * FX_COLORS.length)],
-                age: -rand() * 0.25, life: 1.5 + rand() * 0.8 });
+            requestAnimationFrame(step);
+          }
+          // 3. 升至上方星汇合，两星合成一颗
+          function phase3(start) {
+            function step(now) {
+              var t = (now - start) / 1000;
+              if (t >= 0.8) { phase4(); return; }
+              var k = t / 0.8, e = k * k * (3 - 2 * k);
+              setDot(cx, h * 0.19 + (cy - h * 0.19) * e, 1 - e * 0.9, 1 + e * 1.6);
+              requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+          }
+          // 4. 行星环展开 + 金色粒子波
+          function phase4() {
+            setDot(cx, cy, 0, 1);
+            if (window.__scatterStar) window.__scatterStar("upper");
+            if (ring) ring.className = "on";
+            if (window.__galaxyPulse) window.__galaxyPulse();
+            for (var rd = 0; rd < 110; rd++) {
+              fxAdd({ type: "ringdust", cx: cx, cy: cy,
+                ang: (rd / 110) * Math.PI * 2 + (rand() - 0.5) * 0.06,
+                r0: 14 + rand() * 10, r1: 95 + rand() * 55,
+                squash: 0.42, x: cx, y: cy,
+                size: 1 + rand() * 1.4, color: "255,214,150",
+                age: -rand() * 0.25, life: 1.9 + rand() * 0.5 });
             }
             startFx();
-          }, 6400);
-          // 6-7s 树顶收尾：两颗星轻闪
-          window.setTimeout(function () {
-            if (window.__scatterStar) {
-              window.__scatterStar("tree");
-              window.__scatterStar("upper");
+            if (audioCtx && soundOn) {
+              toneNote(2093, audioCtx.currentTime + 0.01, 0.07, 2.4);
+              toneNote(2637, audioCtx.currentTime + 0.14, 0.045, 2.2);
             }
-            showRunning = false;
-            var srBtn = document.getElementById("show-replay");
-            if (srBtn) srBtn.hidden = false;
-          }, 8300);
+            window.setTimeout(function () {
+              if (ring) ring.className = "on faint";
+            }, 2100);
+            // 5. 极光细流星雨收尾
+            document.body.classList.add("aurora-stir");
+            for (var ri = 0; ri < 16; ri++) {
+              (function (idx) {
+                window.setTimeout(function () {
+                  var depth = rand();
+                  fxAdd({ type: "streak",
+                    x: w * (0.06 + rand() * 0.88), y: h * (0.03 + rand() * 0.12),
+                    vx: (rand() - 0.5) * 110 - 22, vy: 200 + depth * 240,
+                    curve: (rand() - 0.5) * 80, gravity: 55, drag: 0.998,
+                    size: 0.8 + depth * 1.3,
+                    color: FX_COLORS[Math.floor(rand() * FX_COLORS.length)],
+                    age: 0, life: 1.1 + rand() * 0.6, trail: [] });
+                  startFx();
+                }, 500 + idx * 130 + rand() * 80);
+              })(ri);
+            }
+            window.setTimeout(function () {
+              document.body.classList.remove("aurora-stir");
+              showRunning = false;
+              var srBtn = document.getElementById("show-replay");
+              if (srBtn) srBtn.hidden = false;
+            }, 2900);
+          }
         }
 
         function trailParticle(x, y) {
