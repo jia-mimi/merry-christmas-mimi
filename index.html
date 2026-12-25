@@ -2240,7 +2240,7 @@
           var nearDust = new THREE.Points(
             dGeo,
             new THREE.PointsMaterial({
-              size: 0.075,
+              size: 0.088,
               vertexColors: true,
               map: glowTexture(
                 "rgba(255,244,224,1)",
@@ -2540,9 +2540,9 @@
               var gk = galaxyPulseAt > 0
                 ? Math.min(1, (performance.now() - galaxyPulseAt) / 1600)
                 : 1;
-              var gScale = 1 + Math.sin(gk * Math.PI) * 0.22;
+              var gScale = 1.18 + Math.sin(gk * Math.PI) * 0.22;
               galaxy.scale.set(gScale, 1, 0.4 * gScale);
-              galaxy.material.opacity = 0.85 * Math.min(1, progress * 1.6);
+              galaxy.material.opacity = 1.0 * Math.min(1, progress * 1.6);
             }
             treeGroup.rotation.y = rotY;
             treeGroup.rotation.x = tiltX;
