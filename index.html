@@ -181,7 +181,7 @@
         animation: aurora-hue 17s ease-in-out infinite alternate;
       }
       .aurora .curtain.green {
-        top: -13%; height: 38%; opacity: 0.32;
+        top: -13%; height: 38%; opacity: 0.2;
         background: radial-gradient(ellipse 90% 60% at 50% 35%, rgba(110,255,190,0.36), transparent 70%);
         animation: aurora-hue 23s ease-in-out infinite alternate-reverse;
       }
@@ -205,7 +205,7 @@
       .aurora .curtain.center {
         top: -4%;
         height: 66%;
-        opacity: 0.72;
+        opacity: 0.38;
         animation: aurora-b 26s ease-in-out infinite alternate;
       }
 
@@ -947,6 +947,10 @@
       }
 
       .start-btn {
+        position: relative;
+        z-index: 20;
+        opacity: 1 !important;
+        visibility: visible !important;
         appearance: none;
         cursor: pointer;
         touch-action: manipulation;
