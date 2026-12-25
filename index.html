@@ -138,7 +138,7 @@
         z-index: 0;
         pointer-events: none;
         overflow: hidden;
-        opacity: 0.8;
+        opacity: 0.22;
         mix-blend-mode: screen;
         transition: opacity 1.8s ease, filter 2.4s ease;
       }
@@ -280,6 +280,22 @@
         opacity: 0.85;
         -webkit-mask-image: radial-gradient(ellipse 72% 62% at 56% 50%, #000 20%, transparent 82%);
         mask-image: radial-gradient(ellipse 72% 62% at 56% 50%, #000 20%, transparent 82%);
+      }
+
+      .aurora-svg {
+        position: fixed;
+        left: 0; top: 0;
+        width: 100%; height: 56%;
+        z-index: 0;
+        pointer-events: none;
+        mix-blend-mode: screen;
+      }
+      .aurora-svg .band { animation: aurora-wave 11s ease-in-out infinite alternate; }
+      .aurora-svg .band.b2 { animation-duration: 14s; animation-delay: -5s; }
+      .aurora-svg .band.b3 { animation-duration: 9s; animation-delay: -3s; }
+      @keyframes aurora-wave {
+        from { transform: translateX(-2.2%) translateY(0) skewX(-2deg); opacity: 0.82; }
+        to { transform: translateX(2.2%) translateY(1.6%) skewX(2.5deg); opacity: 1; }
       }
 
       .vignette {
@@ -1517,6 +1533,35 @@
     <div class="nebula" aria-hidden="true"></div>
     <div class="milkyway" aria-hidden="true"></div>
     <div class="nebula-texture" aria-hidden="true"></div>
+    <svg class="aurora-svg" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="ag1" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#3CFFB0" stop-opacity="0.68"/>
+          <stop offset="0.38" stop-color="#3AA8FF" stop-opacity="0.42"/>
+          <stop offset="1" stop-color="#9B6BFF" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="ag2" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#3CFFB0" stop-opacity="0.55"/>
+          <stop offset="0.45" stop-color="#3AA8FF" stop-opacity="0.34"/>
+          <stop offset="1" stop-color="#C46BFF" stop-opacity="0"/>
+        </linearGradient>
+        <pattern id="rays" width="9" height="560" patternUnits="userSpaceOnUse">
+          <rect width="4" height="560" fill="rgba(255,255,255,0.20)"/>
+          <rect x="6" width="1.6" height="560" fill="rgba(255,255,255,0.12)"/>
+        </pattern>
+      </defs>
+      <g class="band b3" opacity="0.55">
+        <path d="M-60,300 C220,190 420,330 640,240 C820,168 960,220 1080,150 L1080,40 C900,110 760,60 560,120 C360,180 160,90 -60,170 Z" fill="url(#ag2)"/>
+      </g>
+      <g class="band b2" opacity="0.8">
+        <path d="M-60,380 C200,270 430,410 660,315 C840,242 970,300 1080,225 L1080,90 C920,165 770,110 570,175 C370,240 170,150 -60,240 Z" fill="url(#ag1)"/>
+        <path d="M-60,380 C200,270 430,410 660,315 C840,242 970,300 1080,225 L1080,90 C920,165 770,110 570,175 C370,240 170,150 -60,240 Z" fill="url(#rays)" opacity="0.5"/>
+      </g>
+      <g class="band">
+        <path d="M-60,455 C210,350 450,485 680,390 C850,320 980,375 1080,305 L1080,175 C930,245 790,195 590,255 C390,315 180,230 -60,320 Z" fill="url(#ag1)"/>
+        <path d="M-60,455 C210,350 450,485 680,390 C850,320 980,375 1080,305 L1080,175 C930,245 790,195 590,255 C390,315 180,230 -60,320 Z" fill="url(#rays)" opacity="0.65"/>
+      </g>
+    </svg>
     <div class="aurora" aria-hidden="true">
       <div class="curtain pink"></div>
       <div class="curtain green"></div>
