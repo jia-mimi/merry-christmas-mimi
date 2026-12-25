@@ -285,7 +285,7 @@
       #aurora-gl {
         position: fixed;
         left: 0; top: 0;
-        width: 100%; height: 62%;
+        width: 100%; height: 70%;
         z-index: 0;
         pointer-events: none;
       }
@@ -1146,7 +1146,9 @@
         font-size: 13px;
         letter-spacing: 0.16em;
         text-indent: 0.16em;
-        color: rgba(232, 216, 248, 0.66);
+        color: rgba(240, 230, 252, 0.88);
+        text-shadow: 0 1px 4px #05030f, 0 0 12px #05030f, 0 0 22px #05030f;
+        transform: translateY(56px);
         opacity: 0;
         transition: opacity 1.1s ease;
       }
@@ -4064,13 +4066,14 @@
             "}",
             "void main(){",
             " vec2 uv = gl_FragCoord.xy / uRes;",
-            " uv.y = 1.0 - uv.y;",
+            " uv.y = (1.0 - uv.y) * (0.70 / 0.62);",
             " vec3 col = vec3(0.);",
             " col += ribbon(uv, 0.0, vec3(0.24,0.92,0.66), vec3(0.52,0.34,0.92), 1.7);",
-            " col += ribbon(uv, 1.0, vec3(0.70,0.34,0.74), vec3(0.20,0.58,0.96), 5.3);",
+            " col += ribbon(uv, 1.0, vec3(0.70,0.34,0.74), vec3(0.20,0.58,0.96), 5.3) * 0.85;",
             " col += ribbon(uv, 1.0, vec3(0.31,0.84,0.66), vec3(0.48,0.36,0.84), 9.1) * 0.55;",
             " float topFade = smoothstep(1.02, 0.72, uv.y) * smoothstep(0.02, 0.30, uv.y);",
-            " gl_FragColor = vec4(col * topFade, 1.0);",
+            " vec3 o = min(col * topFade, vec3(1.0));",
+            " gl_FragColor = vec4(o, max(o.r, max(o.g, o.b)));",
             "}"
           ].join("\n");
           function sh(type, src) {
@@ -4094,7 +4097,7 @@
           function sizeGl() {
             var dpr = Math.min(window.devicePixelRatio || 1, 1.25);
             glc.width = window.innerWidth * dpr;
-            glc.height = window.innerHeight * 0.62 * dpr;
+            glc.height = window.innerHeight * 0.70 * dpr;
             gl.viewport(0, 0, glc.width, glc.height);
           }
           sizeGl();
