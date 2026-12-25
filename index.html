@@ -137,7 +137,7 @@
         z-index: 0;
         pointer-events: none;
         overflow: hidden;
-        opacity: 0.88;
+        opacity: 1;
         mix-blend-mode: screen;
         transition: opacity 1.8s ease, filter 2.4s ease;
       }
@@ -153,14 +153,14 @@
           repeating-linear-gradient(
             96deg,
             rgba(200, 255, 230, 0) 0 12px,
-            rgba(200, 255, 230, 0.13) 18px,
+            rgba(200, 255, 230, 0.2) 18px,
             rgba(150, 225, 255, 0) 32px
           ),
           radial-gradient(
             ellipse 74% 88% at 50% 30%,
-            rgba(125, 255, 208, 0.52),
-            rgba(110, 210, 240, 0.32) 42%,
-            rgba(175, 145, 250, 0.2) 68%,
+            rgba(125, 255, 208, 0.72),
+            rgba(110, 210, 240, 0.46) 42%,
+            rgba(175, 145, 250, 0.3) 68%,
             transparent 92%
           );
         -webkit-mask-image: linear-gradient(
@@ -319,7 +319,7 @@
         position: absolute;
         inset: 0;
         background:
-          radial-gradient(ellipse 46% 62% at 16% 0%, rgba(80, 230, 190, 0.2), transparent 70%),
+          radial-gradient(ellipse 46% 62% at 16% 0%, rgba(80, 230, 190, 0.3), transparent 70%),
           radial-gradient(ellipse 42% 58% at 84% 0%, rgba(90, 210, 220, 0.16), transparent 70%),
           radial-gradient(ellipse 34% 52% at 58% 0%, rgba(165, 140, 240, 0.13), transparent 72%),
           repeating-linear-gradient(
@@ -351,7 +351,7 @@
           ),
           radial-gradient(
             ellipse 62% 96% at 50% 0%,
-            rgba(255, 205, 145, 0.3),
+            rgba(255, 205, 145, 0.42),
             rgba(220, 170, 240, 0.14) 46%,
             transparent 78%
           );
@@ -388,7 +388,7 @@
         width: 30px;
         height: 10px;
         margin: -5px 0 0 -15px;
-        border: 1.5px solid rgba(200, 235, 255, 0.75);
+        border: 2px solid rgba(210, 240, 255, 0.9);
         border-radius: 50%;
         opacity: 0;
         pointer-events: none;
@@ -400,7 +400,7 @@
 
       @keyframes lake-ripple {
         0% { transform: scale(0.4); opacity: 0.85; }
-        100% { transform: scale(15, 6.5); opacity: 0; }
+        100% { transform: scale(19, 8); opacity: 0; }
       }
 
       .lake-firework-glow {
@@ -1360,22 +1360,22 @@
     <div class="mountains" aria-hidden="true">
       <svg viewBox="0 0 100 30" preserveAspectRatio="none">
         <path
-          d="M0,30 L0,18 Q6,12 11,14 Q17,9 23,12 Q30,7 37,12 Q44,10 50,13 Q57,8 64,12 Q71,9 78,13 Q85,10 91,13 Q96,11 100,13 L100,30 Z"
+          d="M0,30 L0,19 L6,12 L11,16 L18,8 L24,14 L31,6 L38,13 L45,9 L52,15 L59,7 L66,13 L73,9 L80,15 L87,10 L93,14 L100,11 L100,30 Z"
           fill="#0d1d36"
           opacity="0.92"
         />
         <path
-          d="M0,18 Q6,12 11,14 Q17,9 23,12 Q30,7 37,12 Q44,10 50,13 Q57,8 64,12 Q71,9 78,13 Q85,10 91,13 Q96,11 100,13"
+          d="M0,19 L6,12 L11,16 L18,8 L24,14 L31,6 L38,13 L45,9 L52,15 L59,7 L66,13 L73,9 L80,15 L87,10 L93,14 L100,11"
           fill="none"
           stroke="rgba(175,220,250,0.22)"
           stroke-width="0.3"
         />
         <path
-          d="M0,30 L0,24 Q9,18 16,21 Q25,16 34,20 Q43,17 52,21 Q61,16 70,20 Q79,17 88,20 Q95,18 100,19 L100,30 Z"
+          d="M0,30 L0,25 L8,19 L15,23 L24,16 L33,21 L42,17 L51,22 L60,16 L69,21 L78,17 L87,21 L94,18 L100,20 L100,30 Z"
           fill="#050c1a"
         />
         <path
-          d="M0,24 Q9,18 16,21 Q25,16 34,20 Q43,17 52,21 Q61,16 70,20 Q79,17 88,20 Q95,18 100,19"
+          d="M0,25 L8,19 L15,23 L24,16 L33,21 L42,17 L51,22 L60,16 L69,21 L78,17 L87,21 L94,18 L100,20"
           fill="none"
           stroke="rgba(150,205,240,0.16)"
           stroke-width="0.28"
@@ -2086,7 +2086,7 @@
           starMesh.scale.setScalar(0.001);
           treeGroup.add(starMesh);
 
-          upperStar = buildParticleStar(0.4, 900, 190, 1.35);
+          upperStar = buildParticleStar(0.4, 900, 190, 1.0);
           upperStar.group.position.set(0, 4.08, -0.4);
           upperStar.group.scale.setScalar(0.001);
           treeGroup.add(upperStar.group);
@@ -2245,12 +2245,13 @@
                 "rgba(255,205,140,0.3)"
               ),
               transparent: true,
-              opacity: 0.34,
+              opacity: 0.17,
               depthWrite: false,
               blending: THREE.AdditiveBlending
             })
           );
           groundDust.position.y = -3.02;
+          groundDust.scale.set(0.7, 1, 0.7);
           scene.add(groundDust);
 
           var snowCount = 300;
@@ -2300,6 +2301,8 @@
               uniforms.uPixelRatio.value = dpr;
               uniforms.uAspect.value = w / h;
             }
+            if (upperStar)
+              upperStar.group.position.y = camera.aspect < 0.75 ? 4.08 : 3.72;
             if (window.__layoutMeteors) window.__layoutMeteors();
           }
           window.addEventListener("resize", resize);
