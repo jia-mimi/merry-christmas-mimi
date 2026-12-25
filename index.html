@@ -1730,6 +1730,7 @@
         var galaxy = null;
         var branchSnow = null;
         var branchSnowTarget = 0;
+        var spiralHead = null;
         var galaxyPulseAt = -1;
         var treeStar = null;
         var upperStar = null;
@@ -2429,6 +2430,37 @@
           treeGroup.add(branchSnow);
           window.__snowOnBranches = function () { branchSnowTarget = 0.82; };
 
+          /* 螺旋光圈绕树，白点带头 */
+          var spCount = 760;
+          var spPos = new Float32Array(spCount * 3);
+          for (var spi = 0; spi < spCount; spi++) {
+            var spT = spi / spCount;
+            var spAng = spT * Math.PI * 2 * 3.2;
+            var spRad = (1 - spT) * 2.15 + 0.35;
+            spPos[spi * 3] = Math.cos(spAng) * spRad;
+            spPos[spi * 3 + 1] = -2.25 + spT * 4.85;
+            spPos[spi * 3 + 2] = Math.sin(spAng) * spRad;
+          }
+          var spGeo = new THREE.BufferGeometry();
+          spGeo.setAttribute("position", new THREE.BufferAttribute(spPos, 3));
+          var spiral = new THREE.Points(spGeo, new THREE.PointsMaterial({
+            size: 0.055, color: 0xfff2d8,
+            map: glowTexture("rgba(255,255,255,1)", "rgba(255,226,180,0.3)"),
+            transparent: true, opacity: 0.55, depthWrite: false,
+            blending: THREE.AdditiveBlending
+          }));
+          spiral.name = "spiral";
+          spiral.renderOrder = 4;
+          treeGroup.add(spiral);
+          spiralHead = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: glowTexture("rgba(255,255,255,1)", "rgba(255,240,210,0.25)"),
+            transparent: true, opacity: 0.95, depthWrite: false,
+            blending: THREE.AdditiveBlending
+          }));
+          spiralHead.scale.set(0.55, 0.55, 1);
+          spiralHead.renderOrder = 5;
+          treeGroup.add(spiralHead);
+
           var snowCount = 300;
           var snPos = new Float32Array(snowCount * 3);
           snowData = [];
@@ -2620,6 +2652,14 @@
             if (branchSnow) {
               branchSnow.material.opacity +=
                 (branchSnowTarget - branchSnow.material.opacity) * Math.min(1, dt * 0.55);
+            }
+            if (spiralHead) {
+              var hT = (now * 0.00007) % 1;
+              var hAng = hT * Math.PI * 2 * 3.2;
+              var hRad = (1 - hT) * 2.15 + 0.35;
+              spiralHead.position.set(
+                Math.cos(hAng) * hRad, -2.25 + hT * 4.85, Math.sin(hAng) * hRad);
+              spiralHead.material.opacity = 0.55 + progress * 0.4;
             }
             treeGroup.rotation.y = rotY;
             treeGroup.rotation.x = tiltX;
